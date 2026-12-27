@@ -6,6 +6,12 @@
 <title>Sami Multi Browser</title>
 <meta name="description" content="Ek hi screen par kai browser — YouTube, Facebook, Instagram video link daalo aur ek saath play karo.">
 <meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sami Browser">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111827'/%3E%3Crect x='14' y='18' width='32' height='64' rx='6' fill='%23ef4444'/%3E%3Crect x='54' y='18' width='32' height='64' rx='6' fill='%232563eb'/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,6 +35,12 @@
     cursor: pointer; box-shadow: 0 4px 14px rgba(34,197,94,.35);
   }
   #addBtn:active { transform: scale(.97); }
+  #bgBtn {
+    background: #1f2937; color: #f3f4f6; border: 2px solid #374151;
+    font-size: 15px; font-weight: 800; padding: 11px 16px; border-radius: 999px; cursor: pointer;
+  }
+  #bgBtn.on { background: #2563eb; border-color: #60a5fa; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,.4); }
+  #bgBtn:active { transform: scale(.97); }
   #grid {
     flex: 1; display: grid; gap: 10px; padding: 10px;
     grid-template-columns: 1fr; align-content: start;
@@ -86,8 +98,10 @@
 <body>
 <header>
   <h1><span class="red">Sami</span> <span class="blue">Multi Browser</span></h1>
+  <button id="bgBtn" type="button">🎧 Background Play: OFF</button>
   <button id="addBtn" type="button">＋ Naya Browser</button>
-  <div class="sub">YouTube / Facebook / Instagram ka link daalo, Play dabao — ek saath kai video chalao. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.</div>
+  <div class="sub">YouTube / Facebook / Instagram ka link daalo, Play dabao — ek saath kai video chalao. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.<br>
+  Sunne ke liye video laga kar <b>🎧 Background Play ON</b> kar do — browser background me karne par bhi chalta rahega. Phone par is page ko <b>Home Screen me add</b> karke chalao to background me zyada der chalega. iPhone Safari kabhi-kabhi background video rok deta hai, ye phone ki limit hai.</div>
 </header>
 
 <main id="grid"></main>
@@ -160,12 +174,12 @@
     if (host === "youtube.com" || host === "youtu.be" || host === "youtube-nocookie.com") {
       var id = youtubeId(url);
       if (id) return {
-        embed: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&rel=0",
+        embed: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&rel=0&enablejsapi=1&playsinline=1",
         open: url, kind: "youtube"
       };
       var list = url.match(/[?&]list=([\w-]+)/);
       if (list) return {
-        embed: "https://www.youtube-nocookie.com/embed/videoseries?list=" + list[1] + "&autoplay=1&mute=1",
+        embed: "https://www.youtube-nocookie.com/embed/videoseries?list=" + list[1] + "&autoplay=1&mute=1&enablejsapi=1&playsinline=1",
         open: url, kind: "youtube"
       };
       return { embed: url, open: url, kind: "site" };
@@ -202,6 +216,7 @@
       f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
+      f.dataset.kind = r.kind;
       stage.appendChild(f);
       var msg = "";
       if (r.kind === "search")
@@ -251,6 +266,100 @@
   // Shuruaat me 2 browser khule
   addPane(false);
   addPane(false);
+
+
+  // ---- Background Play ----
+  var bgOn = false, wakeLock = null, bgAudio = null;
+  var bgBtn = document.getElementById("bgBtn");
+
+  function ytCommand(func) {
+    document.querySelectorAll('iframe[data-kind="youtube"]').forEach(function (f) {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*"); } catch (e) {}
+    });
+  }
+  function makeSilentAudio() {
+    // 1 second ka bahut halki awaaz wala loop — browser ko media session active rakhta hai
+    var rate = 8000, n = rate, buf = new Int16Array(n);
+    for (var i = 0; i < n; i++) buf[i] = Math.round(Math.sin(2 * Math.PI * 60 * i / rate) * 30);
+    var wav = new ArrayBuffer(44 + n * 2), v = new DataView(wav);
+    function ws(off, str) { for (var j = 0; j < str.length; j++) v.setUint8(off + j, str.charCodeAt(j)); }
+    ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVEfmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data");
+    v.setUint32(40, n * 2, true);
+    for (var k = 0; k < n; k++) v.setInt16(44 + k * 2, buf[k], true);
+    var a = document.createElement("audio");
+    a.src = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+    a.loop = true; a.volume = 0.01; a.setAttribute("playsinline", "");
+    document.body.appendChild(a);
+    return a;
+  }
+  function setupMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "Sami Multi Browser", artist: "Background Play",
+        artwork: [{ src: "icon.svg", sizes: "512x512", type: "image/svg+xml" }]
+      });
+      navigator.mediaSession.setActionHandler("play", function () {
+        if (bgAudio) bgAudio.play().catch(function(){});
+        ytCommand("playVideo");
+        navigator.mediaSession.playbackState = "playing";
+      });
+      navigator.mediaSession.setActionHandler("pause", function () {
+        ytCommand("pauseVideo");
+        navigator.mediaSession.playbackState = "paused";
+      });
+      navigator.mediaSession.setActionHandler("stop", function () {
+        ytCommand("pauseVideo");
+        navigator.mediaSession.playbackState = "none";
+      });
+    } catch (e) {}
+  }
+  function requestWakeLock() {
+    if (!("wakeLock" in navigator)) return;
+    navigator.wakeLock.request("screen").then(function (wl) {
+      wakeLock = wl;
+      wl.addEventListener("release", function () { wakeLock = null; });
+    }).catch(function () {});
+  }
+  function setBg(on) {
+    bgOn = on;
+    bgBtn.textContent = on ? "🎧 Background Play: ON" : "🎧 Background Play: OFF";
+    bgBtn.classList.toggle("on", on);
+    if (on) {
+      if (!bgAudio) bgAudio = makeSilentAudio();
+      bgAudio.play().catch(function () {});
+      setupMediaSession();
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+      requestWakeLock();
+      ytCommand("playVideo");
+    } else {
+      if (bgAudio) bgAudio.pause();
+      if (wakeLock) { wakeLock.release().catch(function(){}); wakeLock = null; }
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
+    }
+  }
+  bgBtn.addEventListener("click", function () { setBg(!bgOn); });
+  document.addEventListener("visibilitychange", function () {
+    if (!bgOn) return;
+    if (document.hidden) {
+      // Background me jaate hi play command dobara bhejo taaki video ruke na
+      setTimeout(function () { ytCommand("playVideo"); }, 300);
+      setTimeout(function () { ytCommand("playVideo"); }, 1500);
+      if (bgAudio && bgAudio.paused) bgAudio.play().catch(function () {});
+    } else {
+      requestWakeLock();
+    }
+  });
+
+  // ---- PWA service worker ----
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 
   // Test ke liye bahar rakha (page par asar nahi)
   window.__samiResolve = resolve;

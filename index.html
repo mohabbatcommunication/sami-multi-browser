@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sami Multi Browser</title>
+<meta name="description" content="Ek hi screen par kai browser — YouTube, Facebook, Instagram video link daalo aur ek saath play karo.">
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111827'/%3E%3Crect x='14' y='18' width='32' height='64' rx='6' fill='%23ef4444'/%3E%3Crect x='54' y='18' width='32' height='64' rx='6' fill='%232563eb'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0b1220; color: #f3f4f6;
+    display: flex; flex-direction: column; min-height: 100dvh;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 14px; background: #111827; border-bottom: 1px solid #1f2937;
+    position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { font-size: 20px; font-weight: 800; letter-spacing: .2px; }
+  header h1 .red { color: #ef4444; } header h1 .blue { color: #3b82f6; }
+  header .sub { font-size: 13px; color: #9ca3af; width: 100%; }
+  #addBtn {
+    margin-left: auto; background: #22c55e; color: #052e16; border: none;
+    font-size: 17px; font-weight: 800; padding: 12px 20px; border-radius: 999px;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(34,197,94,.35);
+  }
+  #addBtn:active { transform: scale(.97); }
+  #grid {
+    flex: 1; display: grid; gap: 10px; padding: 10px;
+    grid-template-columns: 1fr; align-content: start;
+  }
+  #grid.n2 { grid-template-columns: 1fr; }
+  #grid.n3, #grid.n4 { grid-template-columns: 1fr; }
+  @media (min-width: 760px) {
+    #grid.n2 { grid-template-columns: 1fr 1fr; }
+    #grid.n3 { grid-template-columns: 1fr 1fr; }
+    #grid.n4 { grid-template-columns: 1fr 1fr; }
+    #grid.n5, #grid.n6 { grid-template-columns: 1fr 1fr 1fr; }
+    #grid.many { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+  }
+  @media (max-width: 759px) {
+    #grid.n5, #grid.n6, #grid.many { grid-template-columns: 1fr; }
+  }
+  .pane {
+    background: #111827; border: 1px solid #1f2937; border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column; min-height: 320px;
+  }
+  .pane:fullscreen { border-radius: 0; }
+  .bar {
+    display: flex; gap: 6px; padding: 8px; background: #1f2937; align-items: center;
+  }
+  .bar input {
+    flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151;
+    background: #0b1220; color: #f9fafb; font-size: 15px; outline: none;
+  }
+  .bar input:focus { border-color: #22c55e; }
+  .bar button {
+    border: none; cursor: pointer; border-radius: 10px; font-weight: 700;
+    padding: 11px 13px; font-size: 15px; white-space: nowrap;
+  }
+  .playBtn { background: #ef4444; color: #fff; }
+  .iconBtn { background: #374151; color: #f3f4f6; padding: 11px 10px !important; }
+  .closeBtn { background: #374151; color: #fca5a5; }
+  .stage { flex: 1; position: relative; background: #000; min-height: 240px; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .empty {
+    position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px;
+    align-items: center; justify-content: center; text-align: center; padding: 20px;
+    color: #9ca3af; font-size: 16px; background: radial-gradient(circle at 50% 35%, #1e293b, #000);
+  }
+  .empty .big { font-size: 44px; }
+  .empty b { color: #e5e7eb; font-size: 18px; }
+  .note {
+    font-size: 12.5px; color: #9ca3af; padding: 7px 10px; background: #0f172a;
+    display: none; line-height: 1.45;
+  }
+  .note.show { display: block; }
+  .note a { color: #60a5fa; }
+  footer { padding: 10px 14px 16px; color: #6b7280; font-size: 12.5px; text-align: center; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="red">Sami</span> <span class="blue">Multi Browser</span></h1>
+  <button id="addBtn" type="button">＋ Naya Browser</button>
+  <div class="sub">YouTube / Facebook / Instagram ka link daalo, Play dabao — ek saath kai video chalao. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.</div>
+</header>
+
+<main id="grid"></main>
+
+<footer>
+  Kuch websites (jaise kuch news/bank sites) apni site ko doosri jagah khulne se rokti hain — aisi site par pane ke neeche wala <b>“Bahar kholo ↗”</b> dabao, wo naye tab me khul jayegi.
+  Facebook ke kuch video login maang sakte hain.
+</footer>
+
+<template id="paneTpl">
+  <section class="pane">
+    <div class="bar">
+      <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="YouTube / Facebook link daalo…">
+      <button class="playBtn" type="button">▶ Play</button>
+      <button class="iconBtn outBtn" type="button" title="Bahar kholo (naya tab)">↗</button>
+      <button class="iconBtn fsBtn" type="button" title="Poori screen">⛶</button>
+      <button class="closeBtn" type="button" title="Ye browser band karo">×</button>
+    </div>
+    <div class="stage">
+      <div class="empty">
+        <div class="big">🎬</div>
+        <b>Link daalo aur Play dabao</b>
+        <span>YouTube, Facebook ya Instagram video ka link upar wale box me chipkao.</span>
+      </div>
+    </div>
+    <div class="note"></div>
+  </section>
+</template>
+
+<script>
+(function () {
+  "use strict";
+  var grid = document.getElementById("grid");
+  var tpl = document.getElementById("paneTpl");
+  var count = 0;
+
+  function layout() {
+    var n = grid.children.length;
+    grid.className = n <= 1 ? "n1" : n === 2 ? "n2" : n === 3 ? "n3" :
+      n === 4 ? "n4" : n === 5 ? "n5" : n === 6 ? "n6" : "many";
+    grid.id = "grid";
+  }
+
+  // ---- Link ko embed URL me badlo ----
+  function youtubeId(u) {
+    var m;
+    if ((m = u.match(/[?&]v=([\w-]{6,})/))) return m[1];
+    if ((m = u.match(/youtu\.be\/([\w-]{6,})/))) return m[1];
+    if ((m = u.match(/youtube\.com\/(?:shorts|live|embed|v)\/([\w-]{6,})/))) return m[1];
+    return null;
+  }
+  function resolve(raw) {
+    var s = (raw || "").trim();
+    if (!s) return null;
+    var hasScheme = /^https?:\/\//i.test(s);
+    var looksDomain = /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(s);
+    if (!hasScheme && !looksDomain) {
+      // Sirf shabd likhe hain -> YouTube search page (iframe me aksar block hota hai, note dikhega)
+      return {
+        embed: "https://www.youtube.com/results?search_query=" + encodeURIComponent(s),
+        open: "https://www.youtube.com/results?search_query=" + encodeURIComponent(s),
+        kind: "search"
+      };
+    }
+    var url = hasScheme ? s : "https://" + s;
+    var host = "";
+    try { host = new URL(url).hostname.replace(/^www\.|^m\./, ""); } catch (e) { host = ""; }
+
+    if (host === "youtube.com" || host === "youtu.be" || host === "youtube-nocookie.com") {
+      var id = youtubeId(url);
+      if (id) return {
+        embed: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0",
+        open: url, kind: "youtube"
+      };
+      var list = url.match(/[?&]list=([\w-]+)/);
+      if (list) return {
+        embed: "https://www.youtube-nocookie.com/embed/videoseries?list=" + list[1] + "&autoplay=1",
+        open: url, kind: "youtube"
+      };
+      return { embed: url, open: url, kind: "site" };
+    }
+    if (host === "facebook.com" || host === "fb.watch" || host === "fb.com") {
+      return {
+        embed: "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) +
+               "&show_text=false&autoplay=true&allowfullscreen=true",
+        open: url, kind: "facebook"
+      };
+    }
+    if (host === "instagram.com") {
+      var clean = url.split("?")[0].replace(/\/?$/, "/");
+      return { embed: clean + "embed/", open: url, kind: "instagram" };
+    }
+    return { embed: url, open: url, kind: "site" };
+  }
+
+  function addPane(focus) {
+    count++;
+    var node = tpl.content.firstElementChild.cloneNode(true);
+    var input = node.querySelector("input");
+    var stage = node.querySelector(".stage");
+    var note = node.querySelector(".note");
+    var currentOpen = "";
+
+    function play() {
+      var r = resolve(input.value);
+      if (!r) { input.focus(); return; }
+      currentOpen = r.open;
+      stage.innerHTML = "";
+      var f = document.createElement("iframe");
+      f.src = r.embed;
+      f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      stage.appendChild(f);
+      var msg = "";
+      if (r.kind === "search")
+        msg = "Search page andar kabhi-kabhi nahi khulta. Video ka seedha link daalo, ya ";
+      else if (r.kind === "facebook")
+        msg = "Facebook ka kuch video login maang sakta hai. Na chale to ";
+      else if (r.kind === "site")
+        msg = "Kuch websites andar khulne se rokti hain. Khali dikhe to ";
+      if (msg) {
+        note.innerHTML = "";
+        note.appendChild(document.createTextNode(msg));
+        var a = document.createElement("a");
+        a.href = r.open; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "bahar kholo ↗";
+        note.appendChild(a);
+        note.classList.add("show");
+      } else {
+        note.classList.remove("show"); note.textContent = "";
+      }
+    }
+
+    node.querySelector(".playBtn").addEventListener("click", play);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") play(); });
+    input.addEventListener("paste", function () { setTimeout(play, 60); });
+    node.querySelector(".outBtn").addEventListener("click", function () {
+      var r = resolve(input.value);
+      var target = currentOpen || (r && r.open);
+      if (target) window.open(target, "_blank", "noopener");
+      else input.focus();
+    });
+    node.querySelector(".fsBtn").addEventListener("click", function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (node.requestFullscreen) node.requestFullscreen();
+    });
+    node.querySelector(".closeBtn").addEventListener("click", function () {
+      node.remove(); layout();
+    });
+
+    grid.appendChild(node);
+    layout();
+    if (focus) { input.focus(); node.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    return node;
+  }
+
+  document.getElementById("addBtn").addEventListener("click", function () { addPane(true); });
+
+  // Shuruaat me 2 browser khule
+  addPane(false);
+  addPane(false);
+
+  // Test ke liye bahar rakha (page par asar nahi)
+  window.__samiResolve = resolve;
+})();
+</script>
+</body>
+</html>

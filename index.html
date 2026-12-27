@@ -92,6 +92,51 @@
   }
   .note.show { display: block; }
   .note a { color: #60a5fa; }
+
+  #phoneBtn {
+    background: #7c3aed; color: #fff; border: 2px solid #a78bfa;
+    font-size: 15px; font-weight: 800; padding: 11px 16px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(124,58,237,.4);
+  }
+  #phoneBtn:active { transform: scale(.97); }
+  #phoneWrap { flex: 1; display: none; flex-direction: column; }
+  #phoneWrap.show { display: flex; }
+  #grid.hide { display: none; }
+  #phoneGrid {
+    flex: 1; display: grid; gap: 18px; padding: 18px 12px;
+    grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; justify-items: center;
+  }
+  @media (min-width: 900px) { #phoneGrid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+  .vphone {
+    width: 100%; max-width: 300px; aspect-ratio: 9 / 19;
+    background: #000; border: 3px solid #374151; border-radius: 38px;
+    padding: 10px 7px 14px; position: relative;
+    box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 0 0 2px #111827;
+    display: flex; flex-direction: column;
+  }
+  .vphone::before { /* notch */
+    content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 38%; height: 20px; background: #000; border-radius: 0 0 14px 14px; z-index: 5;
+  }
+  .vphone::after { /* home indicator */
+    content: ""; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+    width: 36%; height: 4px; background: #6b7280; border-radius: 99px; z-index: 5;
+  }
+  .statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 2px 14px 6px; font-size: 12px; font-weight: 700; color: #f3f4f6; z-index: 4;
+  }
+  .statusbar .icons { letter-spacing: 2px; font-size: 11px; }
+  .vscreen { flex: 1; border-radius: 28px; overflow: hidden; display: flex; min-height: 0; background: #111827; }
+  .vscreen .pane { flex: 1; min-height: 0; border: none; border-radius: 0; }
+  .vscreen .bar { flex-wrap: wrap; padding: 6px; gap: 5px; }
+  .vscreen .bar input { flex: 1 1 100%; padding: 9px 10px; font-size: 13.5px; }
+  .vscreen .bar button { padding: 8px 10px; font-size: 13.5px; flex: 1; }
+  .vscreen .stage { min-height: 0; }
+  .vscreen .empty { font-size: 13.5px; padding: 14px; }
+  .vscreen .empty .big { font-size: 32px; }
+  .vscreen .empty b { font-size: 15px; }
+  #phoneNote { padding: 0 16px 12px; color: #9ca3af; font-size: 12.5px; text-align: center; line-height: 1.5; }
   footer { padding: 10px 14px 16px; color: #6b7280; font-size: 12.5px; text-align: center; line-height: 1.5; }
 </style>
 </head>
@@ -99,12 +144,18 @@
 <header>
   <h1><span class="red">Sami</span> <span class="blue">Multi Browser</span></h1>
   <button id="bgBtn" type="button">🎧 Background Play: OFF</button>
+  <button id="phoneBtn" type="button">📱 4 Virtual Phone</button>
   <button id="addBtn" type="button">＋ Naya Browser</button>
   <div class="sub">YouTube / Facebook / Instagram ka link daalo, Play dabao — ek saath kai video chalao. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.<br>
   Sunne ke liye video laga kar <b>🎧 Background Play ON</b> kar do — browser background me karne par bhi chalta rahega. Phone par is page ko <b>Home Screen me add</b> karke chalao to background me zyada der chalega. iPhone Safari kabhi-kabhi background video rok deta hai, ye phone ki limit hai.</div>
 </header>
 
 <main id="grid"></main>
+
+<section id="phoneWrap">
+  <div id="phoneGrid"></div>
+  <div id="phoneNote">Ye dikhne me phone hain, andar website/video chalta hai — asli phone system ya alag login nahi hota. Kuch sites andar khulne se rokti hain, unke liye ↗ bahar kholo dabao. Har phone me alag link daal sakte ho, sab mute me ek saath chalenge.</div>
+</section>
 
 <footer>
   Kuch websites (jaise kuch news/bank sites) apni site ko doosri jagah khulne se rokti hain — aisi site par pane ke neeche wala <b>“Bahar kholo ↗”</b> dabao, wo naye tab me khul jayegi.
@@ -198,7 +249,7 @@
     return { embed: url, open: url, kind: "site" };
   }
 
-  function addPane(focus) {
+  function addPane(focus, target) {
     count++;
     var node = tpl.content.firstElementChild.cloneNode(true);
     var input = node.querySelector("input");
@@ -252,11 +303,12 @@
       else if (node.requestFullscreen) node.requestFullscreen();
     });
     node.querySelector(".closeBtn").addEventListener("click", function () {
-      node.remove(); layout();
+      var ph = node.closest(".vphone");
+      if (ph) ph.remove(); else { node.remove(); layout(); }
     });
 
-    grid.appendChild(node);
-    layout();
+    (target || grid).appendChild(node);
+    if (!target) layout();
     if (focus) { input.focus(); node.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return node;
   }
@@ -267,6 +319,47 @@
   addPane(false);
   addPane(false);
 
+
+
+  // ---- 4 Virtual Phone mode ----
+  var phoneBtn = document.getElementById("phoneBtn");
+  var phoneWrap = document.getElementById("phoneWrap");
+  var phoneGrid = document.getElementById("phoneGrid");
+  var phoneMode = false;
+  function phoneTime() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return hh + ":" + (m < 10 ? "0" : "") + m;
+  }
+  function tickClocks() {
+    document.querySelectorAll(".phoneTime").forEach(function (el) { el.textContent = phoneTime(); });
+  }
+  setInterval(tickClocks, 20000);
+  function makePhones() {
+    if (phoneGrid.children.length) return;
+    for (var i = 0; i < 4; i++) {
+      var ph = document.createElement("div");
+      ph.className = "vphone";
+      ph.innerHTML = '<div class="statusbar"><span class="phoneTime">' + phoneTime() +
+        '</span><span class="icons">📶 🔋</span></div><div class="vscreen"></div>';
+      phoneGrid.appendChild(ph);
+      addPane(false, ph.querySelector(".vscreen"));
+    }
+    tickClocks();
+  }
+  phoneBtn.addEventListener("click", function () {
+    phoneMode = !phoneMode;
+    if (phoneMode) {
+      makePhones();
+      phoneWrap.classList.add("show");
+      grid.classList.add("hide");
+      phoneBtn.textContent = "🖥 Normal Browser";
+    } else {
+      phoneWrap.classList.remove("show");
+      grid.classList.remove("hide");
+      phoneBtn.textContent = "📱 4 Virtual Phone";
+    }
+  });
 
   // ---- Background Play ----
   var bgOn = false, wakeLock = null, bgAudio = null;

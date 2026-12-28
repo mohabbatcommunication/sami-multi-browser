@@ -90,12 +90,12 @@
 <header>
   <h1>🌐 Sami Multi Browser Opener — 8 Chrome</h1>
   <button id="addBtn" type="button">＋ Naya Chrome</button>
-  <div class="sub">Har Chrome ke upar wale address bar me <b>link chipkao ya search shabd likho</b> aur Enter dabao — page usi Chrome me khulega. YouTube/Facebook/Instagram video link bhi chalega, awaaz mute me shuru hogi, speaker dabakar awaaz kholo. Tab ka naam bhi badal sakte ho. Kisi Chrome ko <b>⛶ Full</b> button se ek click me poora bada karo, kaam/task lagao, phir <b>⤡ Chhota</b> dabakar wapas chhota kar lo — video/page band nahi hoga. <b>Har Chrome ke andar ke link usi Chrome me khulenge</b> — doosri jagah nahi jayenge, jab tak wo website khud naye tab me kholne par majboor na kare.</div>
+  <div class="sub">Har Chrome ke upar wale address bar me <b>link chipkao ya search shabd likho</b> aur Enter dabao — page usi Chrome me khulega. YouTube/Facebook/Instagram video link bhi chalega, awaaz mute me shuru hogi, speaker dabakar awaaz kholo. Tab ka naam bhi badal sakte ho. Kisi Chrome ko <b>⛶ Full</b> button se ek click me poora bada karo, kaam/task lagao, phir <b>⤡ Chhota</b> dabakar wapas chhota kar lo — video/page band nahi hoga. <b>Har Chrome ke andar ke link usi Chrome me khulenge</b> — tumhare personal Chrome me bilkul nahi jayenge, bahar khulna band kar diya hai.</div>
 </header>
 
 <main id="grid"></main>
 
-<footer>Har Chrome ke andar ke page/link usi Chrome me rehte hain. Kuch websites (Google, bank, kuch news) apni site ko doosri jagah khulne se rokti hain ya apne link zabardasti naye tab me kholti hain — aisi site khali dikhe ya link bahar jaye to us Chrome ke neeche wala <b>“naye tab me kholo ↗”</b> dabao, ye us website ki rok hai, browser ki nahi. Ye 8 alag Chrome app nahi, ek hi page ke 8 hisse hain — login sab me ek hi rahega.</footer>
+<footer>Har Chrome ke andar ke page/link usi Chrome me rehte hain — bahar personal Chrome me kuch nahi khulega. Kuch websites (Google, bank, kuch news) apni site ko doosri jagah khulne se rokti hain — aisi site par safed khaali page dikhega aur neeche note aa jayega, ye us website ki rok hai. Ye 8 alag Chrome app nahi, ek hi page ke 8 hisse hain — login sab me ek hi rahega.</footer>
 
 <template id="chromeTpl">
   <section class="chrome">
@@ -116,7 +116,6 @@
         <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
                placeholder="Link daalo ya search karo">
       </div>
-      <button type="button" class="outBtn" title="Naye tab me kholo">↗</button>
     </div>
     <div class="stage">
       <div class="empty"><div class="logo"><i></i></div><b>Naya Tab</b>
@@ -146,8 +145,7 @@
     var hasScheme = /^https?:\/\//i.test(s);
     var looksDomain = /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(s);
     if (!hasScheme && !looksDomain)
-      return { embed: "https://www.bing.com/search?q=" + encodeURIComponent(s),
-               open: "https://www.google.com/search?q=" + encodeURIComponent(s), kind: "search" };
+      return { embed: "", open: "", kind: "search", q: s };
     var url = hasScheme ? s : "https://" + s;
     var host = "";
     try { host = new URL(url).hostname.replace(/^www\.|^m\./, ""); } catch (e) {}
@@ -167,69 +165,146 @@
       var clean = url.split("?")[0].replace(/\/?$/, "/");
       return { embed: clean + "embed/", open: url, kind: "instagram" };
     }
-    if (host === "google.com" || host === "google.co.in" || host === "calendar.google.com") {
+    if (host === "google.com" || host === "google.co.in" || host === "calendar.google.com" ||
+        host === "bing.com") {
       var q = ""; try { q = new URL(url).searchParams.get("q") || ""; } catch (e) {}
-      return { embed: q ? "https://www.bing.com/search?q=" + encodeURIComponent(q) : "https://www.bing.com",
-               open: url, kind: "search" };
+      if (q) return { embed: "", open: "", kind: "search", q: q };
+      return { embed: "", open: "", kind: "blocked", q: host };
     }
     return { embed: url, open: url, kind: "site" };
   }
 
+  var panes = {};
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
   function addChrome(focus) {
     total++;
+    var paneId = total;
     var node = tpl.content.firstElementChild.cloneNode(true);
+    node.dataset.pane = paneId;
     node.querySelector(".tab input").value = "Chrome " + total;
     var input = node.querySelector(".addr input");
     var stage = node.querySelector(".stage");
     var note = node.querySelector(".note");
     var backBtn = node.querySelector(".backBtn");
     var fwdBtn = node.querySelector(".fwdBtn");
-    var hist = [], hi = -1, currentOpen = "";
+    var hist = [], hi = -1;
 
     function navBtns() {
       backBtn.disabled = hi <= 0;
       fwdBtn.disabled = hi >= hist.length - 1;
     }
-    var HOME = "<!DOCTYPE html><html><head><meta charset='utf-8'>" +
-      "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>" +
-      "<style>body{font-family:system-ui,sans-serif;margin:0;padding:26px 18px;text-align:center;color:#202124}" +
-      ".logo{width:62px;height:62px;border-radius:50%;margin:4px auto 10px;" +
-      "background:conic-gradient(#ea4335 0 33%,#fbbc05 33% 66%,#34a853 66% 100%);position:relative}" +
-      ".logo i{position:absolute;inset:15px;border-radius:50%;background:#4285f4;border:3px solid #fff}" +
-      "h2{margin:4px 0 14px;font-size:20px}form{display:flex;gap:8px;max-width:420px;margin:auto}" +
+    var PAGE_CSS = "body{font-family:system-ui,sans-serif;margin:0;padding:22px 16px;color:#202124}" +
+      "h2{margin:4px 0 14px;font-size:20px;text-align:center}" +
+      "form{display:flex;gap:8px;max-width:460px;margin:auto}" +
       "input{flex:1;font-size:16px;padding:12px 16px;border:1px solid #dadce0;border-radius:999px;min-width:0}" +
-      "button{font-size:16px;font-weight:700;padding:12px 18px;border:0;border-radius:999px;background:#8ab4f8}" +
-      "p{color:#5f6368;font-size:14px;line-height:1.5}a{color:#1a73e8;font-weight:700;text-decoration:none;" +
-      "display:inline-block;margin:6px;padding:9px 14px;background:#f1f3f4;border-radius:999px}</style></head><body>" +
-      "<div class='logo'><i></i></div><h2>Sami Multi Browser Opener</h2>" +
-      "<form action='https://www.bing.com/search' method='get'>" +
-      "<input name='q' placeholder='Search karo' autocomplete='off'><button>Search</button></form>" +
-      "<p>Ya upar wale address bar me link chipkao —<br>page isi Chrome me khulega.</p>" +
-      "<a href='https://www.bing.com/search?q=YouTube'>YouTube</a>" +
-      "<a href='https://www.bing.com/search?q=aaj+ki+taaza+khabrein'>Taaza Khabrein</a>" +
-      "<a href='https://www.bing.com/search?q=Google+Calendar'>Calendar</a>" +
-      "</body></html>";
-    function show(r) {
-      currentOpen = r.open;
-      stage.innerHTML = "";
+      "button{font-size:16px;font-weight:700;padding:12px 18px;border:0;border-radius:999px;background:#8ab4f8;cursor:pointer}" +
+      "p{color:#5f6368;font-size:14px;line-height:1.55;text-align:center}" +
+      ".chip{color:#1a73e8;font-weight:700;text-decoration:none;display:inline-block;margin:6px;" +
+      "padding:9px 14px;background:#f1f3f4;border-radius:999px;cursor:pointer;border:0;font-size:15px}" +
+      ".res{max-width:640px;margin:14px auto}.item{padding:13px 4px;border-bottom:1px solid #e8eaed}" +
+      ".item a{color:#1a0dab;font-size:18px;font-weight:600;text-decoration:none;line-height:1.35}" +
+      ".item .u{color:#188038;font-size:13px;margin:3px 0;word-break:break-all}" +
+      ".item .d{color:#4d5156;font-size:14px;line-height:1.5}";
+    function pageDoc(body) {
+      return "<!DOCTYPE html><html><head><meta charset='utf-8'>" +
+        "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>" +
+        "<style>" + PAGE_CSS + "</style></head><body>" + body +
+        "<script>function samiSearch(q){parent.postMessage({sami:'search',pane:" + paneId +
+        ",q:q},'*');}" +
+        "document.addEventListener('submit',function(e){e.preventDefault();" +
+        "var i=e.target.querySelector('input');if(i&&i.value.trim())samiSearch(i.value.trim());});" +
+        "document.addEventListener('click',function(e){var t=e.target.closest('[data-q]');" +
+        "if(t){e.preventDefault();samiSearch(t.getAttribute('data-q'));}});<\/script></body></html>";
+    }
+    var HOME = pageDoc(
+      "<div style='width:62px;height:62px;border-radius:50%;margin:4px auto 10px;position:relative;" +
+      "background:conic-gradient(#ea4335 0 33%,#fbbc05 33% 66%,#34a853 66% 100%)'>" +
+      "<i style='position:absolute;inset:15px;border-radius:50%;background:#4285f4;border:3px solid #fff'></i></div>" +
+      "<h2>Sami Multi Browser Opener</h2>" +
+      "<form><input name='q' placeholder='Search karo' autocomplete='off'><button>Search</button></form>" +
+      "<p>Ya upar wale address bar me link chipkao —<br>page isi Chrome me khulega, bahar nahi jayega.</p>" +
+      "<div style='text-align:center'><button class='chip' data-q='YouTube'>YouTube</button>" +
+      "<button class='chip' data-q='aaj ki taaza khabrein'>Taaza Khabrein</button>" +
+      "<button class='chip' data-q='Google Calendar'>Calendar</button></div>");
+    function setNote(msg) {
+      if (msg) { note.textContent = msg; note.classList.add("show"); }
+      else { note.classList.remove("show"); note.textContent = ""; }
+    }
+    function makeFrame() {
       var f = document.createElement("iframe");
-      if (r.kind === "home") f.srcdoc = HOME; else f.src = r.embed;
-      f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
+      // Bahar khulna band: allow-popups aur allow-top-navigation NAHI diye,
+      // isliye pane ke andar ka koi link personal Chrome/naye tab me nahi
+      // ja sakta — ya to usi pane me khulega ya ruk jayega.
+      f.setAttribute("sandbox",
+        "allow-scripts allow-same-origin allow-forms allow-modals allow-presentation");
+      f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
+      return f;
+    }
+    function showSearch(q) {
+      stage.innerHTML = "";
+      var f = makeFrame();
+      f.srcdoc = pageDoc("<h2>Search ho raha hai…</h2><p>“" + esc(q) +
+        "” ke result isi Chrome me aa rahe hain.</p>");
       stage.appendChild(f);
-      var msg = r.kind === "search" ? "Search is Chrome me Bing se chal raha hai (Google andar band hai). Google par kholna ho to " :
-        r.kind === "facebook" ? "Facebook ka kuch video login maang sakta hai. Na chale to " :
-        r.kind === "site" ? "Kuch websites andar khulne se rokti hain. Khali dikhe to " : "";
-      if (msg) {
-        note.innerHTML = "";
-        note.appendChild(document.createTextNode(msg));
-        var a = document.createElement("a");
-        a.href = r.open; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = "naye tab me kholo ↗";
-        note.appendChild(a);
-        note.classList.add("show");
-      } else { note.classList.remove("show"); note.textContent = ""; }
+      setNote("Result par click karo — page isi Chrome me khulega, personal Chrome me nahi jayega.");
+      var rss = "https://www.bing.com/search?format=rss&q=" + encodeURIComponent(q);
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+      fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(rss),
+            ctrl ? { signal: ctrl.signal } : {})
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (xml) {
+          clearTimeout(timer);
+          var doc = new DOMParser().parseFromString(xml, "text/xml");
+          var items = doc.querySelectorAll("item");
+          if (!items.length) throw new Error("empty");
+          var html = "<form><input name='q' value=\"" + esc(q) +
+            "\" autocomplete='off'><button>Search</button></form><div class='res'>";
+          items.forEach(function (it) {
+            var t = (it.querySelector("title") || {}).textContent || "";
+            var l = (it.querySelector("link") || {}).textContent || "";
+            var d = (it.querySelector("description") || {}).textContent || "";
+            if (!/^https?:\/\//i.test(l)) return;
+            html += "<div class='item'><a href=\"" + esc(l) + "\" target='_self'>" +
+              esc(t) + "</a><div class='u'>" + esc(l.replace(/^https?:\/\//, "")) +
+              "</div><div class='d'>" + esc(d) + "</div></div>";
+          });
+          html += "</div><p>Kisi result par click karo, wo isi Chrome me khulega.</p>";
+          if (f.isConnected) f.srcdoc = pageDoc(html);
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          if (!f.isConnected) return;
+          f.srcdoc = pageDoc("<h2>Search nahi ho paya</h2>" +
+            "<p>Internet/search service se jawab nahi aaya. Dobara koshish karo, " +
+            "ya upar address bar me seedha website ka link daal do.</p>" +
+            "<form><input name='q' value=\"" + esc(q) +
+            "\" autocomplete='off'><button>Phir Search</button></form>");
+          setNote("Search service se jawab nahi aaya — dobara search karo ya seedha link daalo.");
+        });
+    }
+    function show(r) {
+      stage.innerHTML = "";
+      if (r.kind === "search") { showSearch(r.q); return; }
+      var f = makeFrame();
+      if (r.kind === "home") f.srcdoc = HOME;
+      else if (r.kind === "blocked") f.srcdoc = pageDoc(
+        "<h2>Ye site andar nahi khulti</h2><p>" + esc(r.q) +
+        " apni site ko doosri jagah khulne se rokta hai, isliye yahan safed khaali page aata. " +
+        "Upar address bar me kuch search karo ya kisi doosri website ka link daalo — " +
+        "sab isi Chrome me khulega, bahar nahi jayega.</p>" +
+        "<form><input name='q' placeholder='Search karo' autocomplete='off'><button>Search</button></form>");
+      else f.src = r.embed;
+      stage.appendChild(f);
+      setNote(r.kind === "facebook" ? "Facebook ka kuch video login maang sakta hai." :
+        r.kind === "site" ? "Agar safed khaali page dikhe to ye website andar khulne se rok rahi hai — link bahar nahi jayega, upar doosra link/search daal do." :
+        r.kind === "blocked" ? "Ye site andar khulne se rok lagati hai — search ya doosra link isi Chrome me chalega." : "");
     }
     function go(raw, push) {
       if (!raw.trim()) { show({ embed: "", open: "", kind: "home" }); navBtns(); return; }
@@ -249,11 +324,6 @@
     });
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") go(input.value, true); });
     input.addEventListener("paste", function () { setTimeout(function () { go(input.value, true); }, 60); });
-    node.querySelector(".outBtn").addEventListener("click", function () {
-      var r = resolve(input.value);
-      var t = currentOpen || (r && r.open);
-      if (t) window.open(t, "_blank", "noopener"); else input.focus();
-    });
     var sizeBtn = node.querySelector(".sizeBtn"), savedSize = null;
     sizeBtn.addEventListener("click", function () {
       if (node.classList.contains("max")) {
@@ -275,6 +345,7 @@
     hist = [""]; hi = 0;
     show({ embed: "", open: "", kind: "home" });
     navBtns();
+    panes[paneId] = { input: input, go: go };
     grid.appendChild(node);
     if (focus) { input.focus(); node.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return node;
@@ -294,6 +365,12 @@
     setTimeout(function () { lastW = window.innerWidth; lockH(); }, 300);
   });
 
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || d.sami !== "search" || !panes[d.pane]) return;
+    panes[d.pane].input.value = d.q;
+    panes[d.pane].go(d.q, true);
+  });
   document.getElementById("addBtn").addEventListener("click", function () { addChrome(true); });
   for (var i = 0; i < 8; i++) addChrome(false);
 

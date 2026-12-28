@@ -185,6 +185,24 @@
   .chomebtn button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #9ca3af; background: rgba(17,24,39,.85); color: #fff; font-size: 19px; cursor: pointer; }
   .chomebtn button:active { transform: scale(.93); }
   #cloudNote { padding: 0 16px 12px; color: #9ca3af; font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .layoutBar { display:flex; gap:8px; flex-wrap:wrap; width:100%; }
+  .layoutBar button { background:#1f2937; color:#f3f4f6; border:2px solid #374151; font-size:15px; font-weight:800; padding:10px 15px; border-radius:999px; cursor:pointer; }
+  .layoutBar button.hot { background:#dc2626; border-color:#fca5a5; color:#fff; }
+  .quick { display:flex; gap:6px; flex-wrap:wrap; padding:8px; background:#0f172a; }
+  .quick button { border:none; cursor:pointer; border-radius:999px; font-weight:800; padding:9px 12px; font-size:14px; color:#fff; }
+  .q-yt{background:#dc2626}.q-cal{background:#2563eb}.q-search{background:#059669}.q-fb{background:#1877f2}.q-ig{background:#db2777}.q-link{background:#4b5563}
+  .paneName { background:transparent; border:none; color:#f9fafb; font-weight:800; font-size:15px; width:110px; outline:none; }
+  .pane.wide { grid-column: span 2; }
+  .pane.tall .stage { min-height: 520px; }
+  .calWrap { position:absolute; inset:0; overflow:auto; background:#f8fafc; color:#111827; padding:14px; }
+  .calWrap h3 { font-size:20px; margin-bottom:10px; text-align:center; }
+  .calGrid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .calGrid div { background:#e5e7eb; border-radius:8px; padding:9px 2px; text-align:center; font-weight:700; font-size:14px; }
+  .calGrid .dow { background:#2563eb; color:#fff; }
+  .calGrid .today { background:#dc2626; color:#fff; }
+  .calGrid .blank { background:transparent; }
+  .calWrap p { margin-top:12px; font-size:14px; line-height:1.5; }
+  .calWrap a.btn { display:inline-block; margin-top:10px; background:#2563eb; color:#fff; padding:12px 16px; border-radius:999px; font-weight:800; text-decoration:none; }
   footer { padding: 10px 14px 16px; color: #6b7280; font-size: 12.5px; text-align: center; line-height: 1.5; }
 </style>
 </head>
@@ -195,7 +213,13 @@
   <button id="phoneBtn" type="button">📱 4 Virtual Phone</button>
   <button id="cloudBtn" type="button">☁️ Cloud Phone</button>
   <button id="addBtn" type="button">＋ Naya Browser</button>
-  <div class="sub">YouTube / Facebook / Instagram ka link daalo, Play dabao — ek saath kai video chalao. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.<br>
+  <div class="layoutBar">
+    <button type="button" data-layout="2">2 Pane</button>
+    <button type="button" data-layout="4">4 Pane</button>
+    <button type="button" data-layout="5" class="hot">⭐ 5 Pane Mix</button>
+    <button type="button" data-layout="6">6 Pane Mix</button>
+  </div>
+  <div class="sub">5 Pane Mix dabao: 2 Calendar, 2 YouTube, 1 Search ek saath. Har pane ke upar quick button hain — Calendar, YouTube, Search, Facebook, Instagram. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.<br>
   Sunne ke liye video laga kar <b>🎧 Background Play ON</b> kar do — browser background me karne par bhi chalta rahega. Phone par is page ko <b>Home Screen me add</b> karke chalao to background me zyada der chalega. iPhone Safari kabhi-kabhi background video rok deta hai, ye phone ki limit hai.</div>
 </header>
 
@@ -219,11 +243,21 @@
 
 <template id="paneTpl">
   <section class="pane">
+    <div class="quick">
+      <input class="paneName" type="text" value="Browser" title="Pane ka naam badlo">
+      <button type="button" class="q-cal" data-q="calendar">📅 Calendar</button>
+      <button type="button" class="q-yt" data-q="youtube">▶ YouTube</button>
+      <button type="button" class="q-search" data-q="search">🔍 Search</button>
+      <button type="button" class="q-fb" data-q="facebook">Facebook</button>
+      <button type="button" class="q-ig" data-q="instagram">Instagram</button>
+      <button type="button" class="q-link" data-q="link">🔗 Link</button>
+    </div>
     <div class="bar">
       <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
              placeholder="YouTube / Facebook link daalo…">
       <button class="playBtn" type="button">▶ Play</button>
       <button class="iconBtn outBtn" type="button" title="Bahar kholo (naya tab)">↗</button>
+      <button class="iconBtn sizeBtn" type="button" title="Pane bada/chhota">↔</button>
       <button class="iconBtn fsBtn" type="button" title="Poori screen">⛶</button>
       <button class="closeBtn" type="button" title="Ye browser band karo">×</button>
     </div>
@@ -268,8 +302,8 @@
     if (!hasScheme && !looksDomain) {
       // Sirf shabd likhe hain -> YouTube search page (iframe me aksar block hota hai, note dikhega)
       return {
-        embed: "https://www.youtube.com/results?search_query=" + encodeURIComponent(s),
-        open: "https://www.youtube.com/results?search_query=" + encodeURIComponent(s),
+        embed: "https://www.bing.com/search?q=" + encodeURIComponent(s),
+        open: "https://www.google.com/search?q=" + encodeURIComponent(s),
         kind: "search"
       };
     }
@@ -301,6 +335,12 @@
       var clean = url.split("?")[0].replace(/\/?$/, "/");
       return { embed: clean + "embed/", open: url, kind: "instagram" };
     }
+    if (host === "calendar.google.com") return { embed: "", open: url, kind: "calendar" };
+    if (host === "google.com" || host === "google.co.in") {
+      var q = ""; try { q = new URL(url).searchParams.get("q") || ""; } catch (e) {}
+      if (q) return { embed: "https://www.bing.com/search?q=" + encodeURIComponent(q), open: url, kind: "search" };
+      return { embed: "https://www.bing.com", open: url, kind: "search" };
+    }
     return { embed: url, open: url, kind: "site" };
   }
 
@@ -316,6 +356,7 @@
       var r = resolve(input.value);
       if (!r) { input.focus(); return; }
       currentOpen = r.open;
+      if (r.kind === "calendar") { node.__showCalendar(); return; }
       stage.innerHTML = "";
       var f = document.createElement("iframe");
       f.src = r.embed;
@@ -326,7 +367,7 @@
       stage.appendChild(f);
       var msg = "";
       if (r.kind === "search")
-        msg = "Search page andar kabhi-kabhi nahi khulta. Video ka seedha link daalo, ya ";
+        msg = "Search pane me Bing chal raha hai (Google pane ke andar band hai). Google par kholna ho to ";
       else if (r.kind === "facebook")
         msg = "Facebook ka kuch video login maang sakta hai. Na chale to ";
       else if (r.kind === "site")
@@ -344,6 +385,42 @@
       }
     }
 
+    function showCalendar() {
+      currentOpen = "https://calendar.google.com/calendar/u/0/r";
+      var now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+      var first = new Date(y, mo, 1), days = new Date(y, mo + 1, 0).getDate();
+      var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      var html = '<div class="calWrap"><h3>📅 ' + months[mo] + ' ' + y + '</h3><div class="calGrid">';
+      ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(function(d){ html += '<div class="dow">' + d + '</div>'; });
+      for (var i = 0; i < first.getDay(); i++) html += '<div class="blank"></div>';
+      for (var d = 1; d <= days; d++)
+        html += '<div' + (d === now.getDate() ? ' class="today"' : '') + '>' + d + '</div>';
+      html += '</div><p>Aaj ki tareekh laal hai. Google Calendar apni site ko pane ke andar khulne se rokta hai, isliye apna asal calendar dekhne ke liye neeche wala button dabao — wo naye tab me khulega.</p>' +
+        '<a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r">Google Calendar kholo ↗</a></div>';
+      stage.innerHTML = html;
+      note.classList.remove("show"); note.textContent = "";
+    }
+    node.__showCalendar = showCalendar;
+    node.__setLink = function (v, name) {
+      if (name) node.querySelector(".paneName").value = name;
+      input.value = v;
+      if (v === "calendar") { showCalendar(); return; }
+      if (v) play();
+    };
+    node.querySelectorAll("[data-q]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var q = b.dataset.q, nameEl = node.querySelector(".paneName");
+        if (q === "calendar") { nameEl.value = "Calendar"; input.value = "calendar.google.com"; showCalendar(); }
+        else if (q === "youtube") { nameEl.value = "YouTube"; input.value = ""; input.placeholder = "YouTube video ka link daalo…"; input.focus(); }
+        else if (q === "search") { nameEl.value = "Search"; input.value = ""; input.placeholder = "Kuch bhi search karo, Enter dabao…"; input.focus(); }
+        else if (q === "facebook") { nameEl.value = "Facebook"; input.value = ""; input.placeholder = "Facebook video ka link daalo…"; input.focus(); }
+        else if (q === "instagram") { nameEl.value = "Instagram"; input.value = ""; input.placeholder = "Instagram reel/post ka link daalo…"; input.focus(); }
+        else { nameEl.value = "Browser"; input.value = ""; input.placeholder = "Koi bhi website ka link daalo…"; input.focus(); }
+      });
+    });
+    node.querySelector(".sizeBtn").addEventListener("click", function () {
+      node.classList.toggle("wide"); node.classList.toggle("tall");
+    });
     node.querySelector(".playBtn").addEventListener("click", play);
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") play(); });
     input.addEventListener("paste", function () { setTimeout(play, 60); });
@@ -370,9 +447,35 @@
 
   document.getElementById("addBtn").addEventListener("click", function () { addPane(true); });
 
-  // Shuruaat me 2 browser khule
-  addPane(false);
-  addPane(false);
+  function setLayout(n) {
+    if (typeof cloudOff === "function") cloudOff();
+    phoneMode = false;
+    document.getElementById("phoneWrap").classList.remove("show");
+    grid.classList.remove("hide");
+    grid.innerHTML = "";
+    var presets = {
+      2: [["calendar","Calendar 1"],["","YouTube 1"]],
+      4: [["calendar","Calendar 1"],["","YouTube 1"],["","Search 1"],["","Browser 1"]],
+      5: [["calendar","Calendar 1"],["calendar","Calendar 2"],["","YouTube 1"],["","YouTube 2"],["","Search 1"]],
+      6: [["calendar","Calendar 1"],["calendar","Calendar 2"],["","YouTube 1"],["","YouTube 2"],["","Search 1"],["","Search 2"]]
+    };
+    (presets[n] || []).forEach(function (pr) {
+      var node = addPane(false);
+      node.__setLink(pr[0], pr[1]);
+      if (!pr[0]) {
+        var inp = node.querySelector(".bar input");
+        inp.placeholder = pr[1].indexOf("Search") === 0 ? "Kuch bhi search karo, Enter dabao…" :
+          pr[1].indexOf("YouTube") === 0 ? "YouTube video ka link daalo…" : "Website ka link daalo…";
+      }
+    });
+    layout();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.querySelectorAll("[data-layout]").forEach(function (b) {
+    b.addEventListener("click", function () { setLayout(parseInt(b.dataset.layout, 10)); });
+  });
+  // Shuruaat me 5 pane mix khula (Sami ki maang)
+  setLayout(5);
 
 
 

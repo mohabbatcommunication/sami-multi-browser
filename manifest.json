@@ -1,6 +1,6 @@
 {
-  "name": "Sami Multi Browser",
-  "short_name": "Sami Browser",
+  "name": "Sami Multi Browser Opener",
+  "short_name": "Sami Opener",
   "description": "Ek hi screen par kai browser — YouTube, Facebook, Instagram video link daalo aur ek saath play karo. Background play ke saath.",
   "start_url": ".",
   "scope": ".",

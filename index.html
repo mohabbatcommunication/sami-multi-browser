@@ -2,8 +2,8 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Sami Multi Browser — 8 Chrome</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sami Multi Browser Opener — 8 Chrome</title>
 <meta name="description" content="Ek screen par 8 Chrome jaise browser — har ek me alag page kholo.">
 <meta name="theme-color" content="#202124">
 <link rel="manifest" href="manifest.json">
@@ -11,13 +11,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Sami Browser">
+<meta name="apple-mobile-web-app-title" content="Sami Opener">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ea4335'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23fbbc05'/%3E%3Ccircle cx='50' cy='50' r='19' fill='%234285f4'/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #202124; color: #e8eaed; display: flex; flex-direction: column; min-height: 100dvh; }
+    background: #202124; color: #e8eaed; display: flex; flex-direction: column;
+    /* Keyboard aane par iPad Safari viewport sikod deta hai — unchai JS se
+       lock rakhi hai (--appH), isliye pane chhota nahi hoga. */
+    height: var(--appH, 100vh); overflow: hidden; touch-action: manipulation; }
   header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     padding: 10px 14px; background: #202124; border-bottom: 1px solid #3c4043;
     position: sticky; top: 0; z-index: 10; }
@@ -26,21 +30,15 @@
   #addBtn { margin-left: auto; background: #8ab4f8; color: #202124; border: none;
     font-size: 16px; font-weight: 800; padding: 11px 18px; border-radius: 999px; cursor: pointer; }
   #addBtn:active { transform: scale(.97); }
-  #grid { flex: 1; display: flex; flex-wrap: wrap; gap: 10px; padding: 10px;
-    align-content: flex-start; align-items: flex-start; }
+  #grid { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    display: grid; gap: 10px; padding: 10px; align-content: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
   .chrome { background: #35363a; border: 1px solid #3c4043; border-radius: 12px;
     overflow: hidden; display: flex; flex-direction: column; height: 380px;
-    width: 100%; position: relative; flex: none;
+    width: 100%; min-width: 0; position: relative;
     box-shadow: 0 6px 18px rgba(0,0,0,.45); }
-  @media (min-width: 700px) { .chrome { width: calc(50% - 5px); } }
-  @media (min-width: 1100px) { .chrome { width: calc(25% - 8px); } }
-  .chrome.max { width: 100% !important; height: calc(100dvh - 130px) !important; }
-  .grip { position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; z-index: 6;
-    cursor: nwse-resize; touch-action: none; border-radius: 12px 0 12px 0;
-    background: linear-gradient(135deg, transparent 55%, rgba(138,180,248,.85) 56%, rgba(138,180,248,.85) 66%, transparent 67%, transparent 76%, rgba(138,180,248,.85) 77%, rgba(138,180,248,.85) 87%, transparent 88%); }
-  .grip:active { background-color: rgba(138,180,248,.25); }
-  body.resizing { user-select: none; -webkit-user-select: none; }
-  body.resizing iframe { pointer-events: none; }
+  .chrome.max { grid-column: 1 / -1; width: 100% !important;
+    height: calc(var(--appH, 100vh) - 150px) !important; min-height: 420px; }
   .chrome:fullscreen { border-radius: 0; }
   .tabbar { display: flex; align-items: flex-end; gap: 6px; padding: 7px 8px 0; background: #202124; }
   .tab { display: flex; align-items: center; gap: 7px; background: #35363a;
@@ -50,7 +48,7 @@
     display: flex; align-items: center; justify-content: center; }
   .tab .dot i { width: 8px; height: 8px; border-radius: 50%; background: #4285f4; display: block; }
   .tab input { background: transparent; border: none; color: #e8eaed; font-weight: 700;
-    font-size: 14px; width: 120px; outline: none; }
+    font-size: 16px; width: 130px; outline: none; }
   .tabbar .sp { flex: 1; }
   .winbtns button { background: none; border: none; color: #9aa0a6; font-size: 15px;
     cursor: pointer; padding: 4px 7px; border-radius: 6px; }
@@ -69,7 +67,7 @@
   .addr:focus-within { border-color: #8ab4f8; background: #303134; }
   .addr .lock { color: #9aa0a6; font-size: 13px; flex: none; }
   .addr input { flex: 1; min-width: 0; background: transparent; border: none; color: #e8eaed;
-    font-size: 15px; padding: 11px 0; outline: none; }
+    font-size: 16px; padding: 11px 0; outline: none; }
   .stage { flex: 1; position: relative; background: #fff; min-height: 120px; }
   .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
@@ -90,7 +88,7 @@
 </head>
 <body>
 <header>
-  <h1>🌐 Sami Multi Browser — 8 Chrome</h1>
+  <h1>🌐 Sami Multi Browser Opener — 8 Chrome</h1>
   <button id="addBtn" type="button">＋ Naya Chrome</button>
   <div class="sub">Har Chrome ke upar wale address bar me <b>link chipkao ya search shabd likho</b> aur Enter dabao — page usi Chrome me khulega. YouTube/Facebook/Instagram video link bhi chalega, awaaz mute me shuru hogi, speaker dabakar awaaz kholo. Tab ka naam bhi badal sakte ho. Kisi Chrome ko <b>⛶ Full</b> button se ek click me poora bada karo, kaam/task lagao, phir <b>⤡ Chhota</b> dabakar wapas chhota kar lo — video/page band nahi hoga. <b>Har Chrome ke andar ke link usi Chrome me khulenge</b> — doosri jagah nahi jayenge, jab tak wo website khud naye tab me kholne par majboor na kare.</div>
 </header>
@@ -192,11 +190,30 @@
       backBtn.disabled = hi <= 0;
       fwdBtn.disabled = hi >= hist.length - 1;
     }
+    var HOME = "<!DOCTYPE html><html><head><meta charset='utf-8'>" +
+      "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>" +
+      "<style>body{font-family:system-ui,sans-serif;margin:0;padding:26px 18px;text-align:center;color:#202124}" +
+      ".logo{width:62px;height:62px;border-radius:50%;margin:4px auto 10px;" +
+      "background:conic-gradient(#ea4335 0 33%,#fbbc05 33% 66%,#34a853 66% 100%);position:relative}" +
+      ".logo i{position:absolute;inset:15px;border-radius:50%;background:#4285f4;border:3px solid #fff}" +
+      "h2{margin:4px 0 14px;font-size:20px}form{display:flex;gap:8px;max-width:420px;margin:auto}" +
+      "input{flex:1;font-size:16px;padding:12px 16px;border:1px solid #dadce0;border-radius:999px;min-width:0}" +
+      "button{font-size:16px;font-weight:700;padding:12px 18px;border:0;border-radius:999px;background:#8ab4f8}" +
+      "p{color:#5f6368;font-size:14px;line-height:1.5}a{color:#1a73e8;font-weight:700;text-decoration:none;" +
+      "display:inline-block;margin:6px;padding:9px 14px;background:#f1f3f4;border-radius:999px}</style></head><body>" +
+      "<div class='logo'><i></i></div><h2>Sami Multi Browser Opener</h2>" +
+      "<form action='https://www.bing.com/search' method='get'>" +
+      "<input name='q' placeholder='Search karo' autocomplete='off'><button>Search</button></form>" +
+      "<p>Ya upar wale address bar me link chipkao —<br>page isi Chrome me khulega.</p>" +
+      "<a href='https://www.bing.com/search?q=YouTube'>YouTube</a>" +
+      "<a href='https://www.bing.com/search?q=aaj+ki+taaza+khabrein'>Taaza Khabrein</a>" +
+      "<a href='https://www.bing.com/search?q=Google+Calendar'>Calendar</a>" +
+      "</body></html>";
     function show(r) {
       currentOpen = r.open;
       stage.innerHTML = "";
       var f = document.createElement("iframe");
-      f.src = r.embed;
+      if (r.kind === "home") f.srcdoc = HOME; else f.src = r.embed;
       f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
@@ -215,6 +232,7 @@
       } else { note.classList.remove("show"); note.textContent = ""; }
     }
     function go(raw, push) {
+      if (!raw.trim()) { show({ embed: "", open: "", kind: "home" }); navBtns(); return; }
       var r = resolve(raw);
       if (!r) { input.focus(); return; }
       if (push) { hist = hist.slice(0, hi + 1); hist.push(raw.trim()); hi = hist.length - 1; }
@@ -246,7 +264,7 @@
         savedSize = { w: node.style.width, h: node.style.height };
         node.classList.add("max");
         sizeBtn.textContent = "⤡ Chhota"; sizeBtn.title = "Wapas chhota karo";
-        node.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(function(){ node.scrollIntoView({ block: "start" }); }, 30);
       }
     });
     node.querySelector(".fsBtn").addEventListener("click", function () {
@@ -254,11 +272,27 @@
       else if (node.requestFullscreen) node.requestFullscreen();
     });
     node.querySelector(".closeBtn").addEventListener("click", function () { node.remove(); });
+    hist = [""]; hi = 0;
+    show({ embed: "", open: "", kind: "home" });
     navBtns();
     grid.appendChild(node);
     if (focus) { input.focus(); node.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return node;
   }
+
+  // Keyboard aane par layout na sikude: unchai sirf chaudaai badalne
+  // (ghumane) par badlo, keyboard wale resize par nahi.
+  var lastW = window.innerWidth;
+  function lockH() {
+    document.documentElement.style.setProperty("--appH", window.innerHeight + "px");
+  }
+  lockH();
+  window.addEventListener("resize", function () {
+    if (window.innerWidth !== lastW) { lastW = window.innerWidth; lockH(); }
+  });
+  window.addEventListener("orientationchange", function () {
+    setTimeout(function () { lastW = window.innerWidth; lockH(); }, 300);
+  });
 
   document.getElementById("addBtn").addEventListener("click", function () { addChrome(true); });
   for (var i = 0; i < 8; i++) addChrome(false);

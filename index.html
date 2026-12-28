@@ -3,270 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Sami Multi Browser</title>
-<meta name="description" content="Ek hi screen par kai browser — YouTube, Facebook, Instagram video link daalo aur ek saath play karo.">
-<meta name="theme-color" content="#111827">
+<title>Sami Multi Browser — 8 Chrome</title>
+<meta name="description" content="Ek screen par 8 Chrome jaise browser — har ek me alag page kholo.">
+<meta name="theme-color" content="#202124">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sami Browser">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111827'/%3E%3Crect x='14' y='18' width='32' height='64' rx='6' fill='%23ef4444'/%3E%3Crect x='54' y='18' width='32' height='64' rx='6' fill='%232563eb'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ea4335'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23fbbc05'/%3E%3Ccircle cx='50' cy='50' r='19' fill='%234285f4'/%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
-  body {
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: #0b1220; color: #f3f4f6;
-    display: flex; flex-direction: column; min-height: 100dvh;
-  }
-  header {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    padding: 10px 14px; background: #111827; border-bottom: 1px solid #1f2937;
-    position: sticky; top: 0; z-index: 10;
-  }
-  header h1 { font-size: 20px; font-weight: 800; letter-spacing: .2px; }
-  header h1 .red { color: #ef4444; } header h1 .blue { color: #3b82f6; }
-  header .sub { font-size: 13px; color: #9ca3af; width: 100%; }
-  #addBtn {
-    margin-left: auto; background: #22c55e; color: #052e16; border: none;
-    font-size: 17px; font-weight: 800; padding: 12px 20px; border-radius: 999px;
-    cursor: pointer; box-shadow: 0 4px 14px rgba(34,197,94,.35);
-  }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #202124; color: #e8eaed; display: flex; flex-direction: column; min-height: 100dvh; }
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; background: #202124; border-bottom: 1px solid #3c4043;
+    position: sticky; top: 0; z-index: 10; }
+  header h1 { font-size: 19px; font-weight: 800; }
+  header .sub { font-size: 13px; color: #9aa0a6; width: 100%; line-height: 1.45; }
+  #addBtn { margin-left: auto; background: #8ab4f8; color: #202124; border: none;
+    font-size: 16px; font-weight: 800; padding: 11px 18px; border-radius: 999px; cursor: pointer; }
   #addBtn:active { transform: scale(.97); }
-  #bgBtn {
-    background: #1f2937; color: #f3f4f6; border: 2px solid #374151;
-    font-size: 15px; font-weight: 800; padding: 11px 16px; border-radius: 999px; cursor: pointer;
-  }
-  #bgBtn.on { background: #2563eb; border-color: #60a5fa; color: #fff; box-shadow: 0 4px 14px rgba(37,99,235,.4); }
-  #bgBtn:active { transform: scale(.97); }
-  #grid {
-    flex: 1; display: grid; gap: 10px; padding: 10px;
-    grid-template-columns: 1fr; align-content: start;
-  }
-  #grid.n2 { grid-template-columns: 1fr; }
-  #grid.n3, #grid.n4 { grid-template-columns: 1fr; }
-  @media (min-width: 760px) {
-    #grid.n2 { grid-template-columns: 1fr 1fr; }
-    #grid.n3 { grid-template-columns: 1fr 1fr; }
-    #grid.n4 { grid-template-columns: 1fr 1fr; }
-    #grid.n5, #grid.n6 { grid-template-columns: 1fr 1fr 1fr; }
-    #grid.many { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
-  }
-  @media (max-width: 759px) {
-    #grid.n5, #grid.n6, #grid.many { grid-template-columns: 1fr; }
-  }
-  .pane {
-    background: #111827; border: 1px solid #1f2937; border-radius: 14px;
-    overflow: hidden; display: flex; flex-direction: column; min-height: 320px;
-  }
-  .pane:fullscreen { border-radius: 0; }
-  .bar {
-    display: flex; gap: 6px; padding: 8px; background: #1f2937; align-items: center;
-  }
-  .bar input {
-    flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid #374151;
-    background: #0b1220; color: #f9fafb; font-size: 15px; outline: none;
-  }
-  .bar input:focus { border-color: #22c55e; }
-  .bar button {
-    border: none; cursor: pointer; border-radius: 10px; font-weight: 700;
-    padding: 11px 13px; font-size: 15px; white-space: nowrap;
-  }
-  .playBtn { background: #ef4444; color: #fff; }
-  .iconBtn { background: #374151; color: #f3f4f6; padding: 11px 10px !important; }
-  .closeBtn { background: #374151; color: #fca5a5; }
-  .stage { flex: 1; position: relative; background: #000; min-height: 240px; }
+  #grid { flex: 1; display: grid; gap: 10px; padding: 10px; align-content: start;
+    grid-template-columns: 1fr; }
+  @media (min-width: 700px) { #grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { #grid { grid-template-columns: repeat(4, 1fr); } }
+  .chrome { background: #35363a; border: 1px solid #3c4043; border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column; min-height: 380px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .chrome.wide { grid-column: span 2; }
+  .chrome.tall .stage { min-height: 560px; }
+  .chrome:fullscreen { border-radius: 0; }
+  .tabbar { display: flex; align-items: flex-end; gap: 6px; padding: 7px 8px 0; background: #202124; }
+  .tab { display: flex; align-items: center; gap: 7px; background: #35363a;
+    border-radius: 9px 9px 0 0; padding: 8px 10px; max-width: 78%; }
+  .tab .dot { width: 16px; height: 16px; border-radius: 50%; flex: none;
+    background: conic-gradient(#ea4335 0 33%, #fbbc05 33% 66%, #34a853 66% 100%);
+    display: flex; align-items: center; justify-content: center; }
+  .tab .dot i { width: 8px; height: 8px; border-radius: 50%; background: #4285f4; display: block; }
+  .tab input { background: transparent; border: none; color: #e8eaed; font-weight: 700;
+    font-size: 14px; width: 120px; outline: none; }
+  .tabbar .sp { flex: 1; }
+  .winbtns button { background: none; border: none; color: #9aa0a6; font-size: 15px;
+    cursor: pointer; padding: 4px 7px; border-radius: 6px; }
+  .winbtns button:hover { background: #3c4043; color: #fff; }
+  .winbtns .x:hover { background: #d93025; color: #fff; }
+  .omnibox { display: flex; gap: 4px; padding: 8px; background: #35363a; align-items: center; }
+  .omnibox button { background: none; border: none; color: #bdc1c6; font-size: 17px;
+    cursor: pointer; width: 34px; height: 38px; border-radius: 50%; flex: none; }
+  .omnibox button:hover { background: #3c4043; color: #fff; }
+  .omnibox button:disabled { opacity: .3; cursor: default; }
+  .addr { flex: 1; display: flex; align-items: center; gap: 7px; background: #202124;
+    border-radius: 999px; padding: 0 14px; min-width: 0; border: 2px solid transparent; }
+  .addr:focus-within { border-color: #8ab4f8; background: #303134; }
+  .addr .lock { color: #9aa0a6; font-size: 13px; flex: none; }
+  .addr input { flex: 1; min-width: 0; background: transparent; border: none; color: #e8eaed;
+    font-size: 15px; padding: 11px 0; outline: none; }
+  .stage { flex: 1; position: relative; background: #fff; min-height: 270px; }
   .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .empty {
-    position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px;
+  .empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
     align-items: center; justify-content: center; text-align: center; padding: 20px;
-    color: #9ca3af; font-size: 16px; background: radial-gradient(circle at 50% 35%, #1e293b, #000);
-  }
-  .empty .big { font-size: 44px; }
-  .empty b { color: #e5e7eb; font-size: 18px; }
-  .note {
-    font-size: 12.5px; color: #9ca3af; padding: 7px 10px; background: #0f172a;
-    display: none; line-height: 1.45;
-  }
+    color: #5f6368; font-size: 15px; background: #fff; }
+  .empty .logo { width: 64px; height: 64px; border-radius: 50%;
+    background: conic-gradient(#ea4335 0 33%, #fbbc05 33% 66%, #34a853 66% 100%);
+    display: flex; align-items: center; justify-content: center; }
+  .empty .logo i { width: 32px; height: 32px; border-radius: 50%; background: #4285f4;
+    border: 3px solid #fff; display: block; }
+  .empty b { color: #202124; font-size: 18px; }
+  .note { font-size: 12.5px; color: #9aa0a6; padding: 7px 12px; background: #202124;
+    display: none; line-height: 1.45; }
   .note.show { display: block; }
-  .note a { color: #60a5fa; }
-
-  #phoneBtn {
-    background: #7c3aed; color: #fff; border: 2px solid #a78bfa;
-    font-size: 15px; font-weight: 800; padding: 11px 16px; border-radius: 999px; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(124,58,237,.4);
-  }
-  #phoneBtn:active { transform: scale(.97); }
-  #phoneWrap { flex: 1; display: none; flex-direction: column; }
-  #phoneWrap.show { display: flex; }
-  #grid.hide { display: none; }
-  #phoneGrid {
-    flex: 1; display: grid; gap: 18px; padding: 18px 12px;
-    grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; justify-items: center;
-  }
-  @media (min-width: 900px) { #phoneGrid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
-  .vphone {
-    width: 100%; max-width: 300px; aspect-ratio: 9 / 19;
-    background: #000; border: 3px solid #374151; border-radius: 38px;
-    padding: 10px 7px 14px; position: relative;
-    box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 0 0 2px #111827;
-    display: flex; flex-direction: column;
-  }
-  .vphone::before { /* notch */
-    content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-    width: 38%; height: 20px; background: #000; border-radius: 0 0 14px 14px; z-index: 5;
-  }
-  .vphone::after { /* home indicator */
-    content: ""; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
-    width: 36%; height: 4px; background: #6b7280; border-radius: 99px; z-index: 5;
-  }
-  .statusbar {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 2px 14px 6px; font-size: 12px; font-weight: 700; color: #f3f4f6; z-index: 4;
-  }
-  .statusbar .icons { letter-spacing: 2px; font-size: 11px; }
-  .vscreen { flex: 1; border-radius: 28px; overflow: hidden; display: flex; min-height: 0; background: #111827; }
-  .vscreen .pane { flex: 1; min-height: 0; border: none; border-radius: 0; }
-  .vscreen .bar { flex-wrap: wrap; padding: 6px; gap: 5px; }
-  .vscreen .bar input { flex: 1 1 100%; padding: 9px 10px; font-size: 13.5px; }
-  .vscreen .bar button { padding: 8px 10px; font-size: 13.5px; flex: 1; }
-  .vscreen .stage { min-height: 0; }
-  .vscreen .empty { font-size: 13.5px; padding: 14px; }
-  .vscreen .empty .big { font-size: 32px; }
-  .vscreen .empty b { font-size: 15px; }
-  #phoneNote { padding: 0 16px 12px; color: #9ca3af; font-size: 12.5px; text-align: center; line-height: 1.5; }
-
-  #cloudBtn {
-    background: #0369a1; color: #fff; border: 2px solid #38bdf8;
-    font-size: 15px; font-weight: 800; padding: 11px 16px; border-radius: 999px; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(56,189,248,.4);
-  }
-  #cloudBtn:active { transform: scale(.97); }
-  #cloudWrap { flex: 1; display: none; flex-direction: column; }
-  #cloudWrap.show { display: flex; }
-  #cloudGrid {
-    flex: 1; display: grid; gap: 18px; padding: 18px 12px;
-    grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; justify-items: center;
-  }
-  @media (min-width: 900px) { #cloudGrid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
-  .cphone { max-width: 300px; }
-  .cscreen { flex: 1; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; position: relative; }
-  .chome { flex: 1; display: flex; flex-direction: column; padding: 26px 14px 10px; min-height: 0; overflow-y: auto; }
-  .chome .pname { font-size: 15px; font-weight: 800; text-align: center; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-  .chome .ptime { font-size: 40px; font-weight: 800; text-align: center; line-height: 1.1; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-  .chome .pdate { font-size: 12px; text-align: center; color: #e5e7eb; margin-bottom: 18px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
-  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
-  .app { background: none; border: none; cursor: pointer; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.7); padding: 0; }
-  .app .tile { width: 48px; height: 48px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
-  .app:active .tile { transform: scale(.92); }
-  .capp { flex: 1; display: none; flex-direction: column; min-height: 0; background: #0f172a; }
-  .capp.show { display: flex; }
-  .capphead { display: flex; align-items: center; gap: 8px; padding: 24px 10px 8px; background: #1f2937; font-weight: 800; font-size: 14px; }
-  .capphead button { background: #374151; color: #fff; border: none; border-radius: 8px; padding: 6px 11px; font-size: 15px; cursor: pointer; }
-  .cappbody { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  .cappbody iframe { flex: 1; width: 100%; border: 0; background: #000; min-height: 0; }
-  .cbar { display: flex; gap: 6px; padding: 8px; background: #1f2937; }
-  .cbar input { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 9px; border: 1px solid #374151; background: #0b1220; color: #f9fafb; font-size: 13px; outline: none; }
-  .cbar button { border: none; cursor: pointer; border-radius: 9px; font-weight: 700; padding: 9px 11px; font-size: 13px; background: #ef4444; color: #fff; }
-  .cbar button.grey { background: #374151; }
-  .chist { padding: 6px 10px; font-size: 12px; color: #9ca3af; overflow-y: auto; max-height: 110px; }
-  .chist div { padding: 5px 2px; border-bottom: 1px solid #1f2937; cursor: pointer; color: #93c5fd; word-break: break-all; }
-  .cnotes { flex: 1; margin: 10px; padding: 12px; border-radius: 12px; border: 1px solid #374151; background: #fffbeb; color: #1f2937; font-size: 14px; resize: none; outline: none; font-family: inherit; }
-  .csaved { font-size: 11px; color: #9ca3af; text-align: center; padding-bottom: 8px; }
-  .cset { padding: 14px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: #d1d5db; overflow-y: auto; }
-  .cset input { padding: 10px; border-radius: 9px; border: 1px solid #374151; background: #0b1220; color: #fff; font-size: 14px; width: 100%; }
-  .cset button { border: none; cursor: pointer; border-radius: 10px; font-weight: 800; padding: 11px; font-size: 14px; background: #22c55e; color: #052e16; }
-  .cset button.danger { background: #dc2626; color: #fff; }
-  .cphoto { flex: 1; overflow-y: auto; padding: 10px; text-align: center; color: #9ca3af; font-size: 13px; }
-  .cphoto img { max-width: 100%; border-radius: 12px; }
-  .chomebtn { display: flex; justify-content: center; padding: 7px 0 12px; background: transparent; }
-  .chomebtn button { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #9ca3af; background: rgba(17,24,39,.85); color: #fff; font-size: 19px; cursor: pointer; }
-  .chomebtn button:active { transform: scale(.93); }
-  #cloudNote { padding: 0 16px 12px; color: #9ca3af; font-size: 12.5px; text-align: center; line-height: 1.5; }
-  .layoutBar { display:flex; gap:8px; flex-wrap:wrap; width:100%; }
-  .layoutBar button { background:#1f2937; color:#f3f4f6; border:2px solid #374151; font-size:15px; font-weight:800; padding:10px 15px; border-radius:999px; cursor:pointer; }
-  .layoutBar button.hot { background:#dc2626; border-color:#fca5a5; color:#fff; }
-  .quick { display:flex; gap:6px; flex-wrap:wrap; padding:8px; background:#0f172a; }
-  .quick button { border:none; cursor:pointer; border-radius:999px; font-weight:800; padding:9px 12px; font-size:14px; color:#fff; }
-  .q-yt{background:#dc2626}.q-cal{background:#2563eb}.q-search{background:#059669}.q-fb{background:#1877f2}.q-ig{background:#db2777}.q-link{background:#4b5563}
-  .paneName { background:transparent; border:none; color:#f9fafb; font-weight:800; font-size:15px; width:110px; outline:none; }
-  .pane.wide { grid-column: span 2; }
-  .pane.tall .stage { min-height: 520px; }
-  .calWrap { position:absolute; inset:0; overflow:auto; background:#f8fafc; color:#111827; padding:14px; }
-  .calWrap h3 { font-size:20px; margin-bottom:10px; text-align:center; }
-  .calGrid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-  .calGrid div { background:#e5e7eb; border-radius:8px; padding:9px 2px; text-align:center; font-weight:700; font-size:14px; }
-  .calGrid .dow { background:#2563eb; color:#fff; }
-  .calGrid .today { background:#dc2626; color:#fff; }
-  .calGrid .blank { background:transparent; }
-  .calWrap p { margin-top:12px; font-size:14px; line-height:1.5; }
-  .calWrap a.btn { display:inline-block; margin-top:10px; background:#2563eb; color:#fff; padding:12px 16px; border-radius:999px; font-weight:800; text-decoration:none; }
-  footer { padding: 10px 14px 16px; color: #6b7280; font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .note a { color: #8ab4f8; font-weight: 700; }
+  footer { padding: 10px 14px 16px; color: #80868b; font-size: 12.5px; text-align: center; line-height: 1.5; }
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="red">Sami</span> <span class="blue">Multi Browser</span></h1>
-  <button id="bgBtn" type="button">🎧 Background Play: OFF</button>
-  <button id="phoneBtn" type="button">📱 4 Virtual Phone</button>
-  <button id="cloudBtn" type="button">☁️ Cloud Phone</button>
-  <button id="addBtn" type="button">＋ Naya Browser</button>
-  <div class="layoutBar">
-    <button type="button" data-layout="2">2 Pane</button>
-    <button type="button" data-layout="4">4 Pane</button>
-    <button type="button" data-layout="5" class="hot">⭐ 5 Pane Mix</button>
-    <button type="button" data-layout="6">6 Pane Mix</button>
-  </div>
-  <div class="sub">5 Pane Mix dabao: 2 Calendar, 2 YouTube, 1 Search ek saath. Har pane ke upar quick button hain — Calendar, YouTube, Search, Facebook, Instagram. Upar <b>＋ Naya Browser</b> dabane se naya browser ban jayega.<br>
-  Sunne ke liye video laga kar <b>🎧 Background Play ON</b> kar do — browser background me karne par bhi chalta rahega. Phone par is page ko <b>Home Screen me add</b> karke chalao to background me zyada der chalega. iPhone Safari kabhi-kabhi background video rok deta hai, ye phone ki limit hai.</div>
+  <h1>🌐 Sami Multi Browser — 8 Chrome</h1>
+  <button id="addBtn" type="button">＋ Naya Chrome</button>
+  <div class="sub">Har Chrome ke upar wale address bar me <b>link chipkao ya search shabd likho</b> aur Enter dabao — page usi Chrome me khulega. YouTube/Facebook/Instagram video link bhi chalega, awaaz mute me shuru hogi, speaker dabakar awaaz kholo. Tab ka naam bhi badal sakte ho.</div>
 </header>
 
 <main id="grid"></main>
 
-<section id="phoneWrap">
-  <div id="phoneGrid"></div>
-  <div id="phoneNote">Ye dikhne me phone hain, andar website/video chalta hai — asli phone system ya alag login nahi hota. Kuch sites andar khulne se rokti hain, unke liye ↗ bahar kholo dabao. Har phone me alag link daal sakte ho, sab mute me ek saath chalenge.</div>
-</section>
+<footer>Kuch websites (Google, bank, kuch news) apni site ko doosri jagah khulne se rokti hain — aisi site khali dikhe to us Chrome ke neeche wala <b>“naye tab me kholo ↗”</b> dabao. Ye 8 alag Chrome app nahi, ek hi page ke 8 hisse hain — login sab me ek hi rahega.</footer>
 
-
-<section id="cloudWrap">
-  <div id="cloudGrid"></div>
-  <div id="cloudNote">☁️ Ye <b>free chhota Cloud Phone version</b> hai — har phone ka apna naam, notes, history aur photo alag save hota hai, page band karke kholo to data wapas milega. Lekin asli Android, Play Store aur har phone ka alag IP isme <b>nahi</b> hai — wo server wala bada version hoga.</div>
-</section>
-
-<footer>
-  Kuch websites (jaise kuch news/bank sites) apni site ko doosri jagah khulne se rokti hain — aisi site par pane ke neeche wala <b>“Bahar kholo ↗”</b> dabao, wo naye tab me khul jayegi.
-  Facebook ke kuch video login maang sakte hain.
-</footer>
-
-<template id="paneTpl">
-  <section class="pane">
-    <div class="quick">
-      <input class="paneName" type="text" value="Browser" title="Pane ka naam badlo">
-      <button type="button" class="q-cal" data-q="calendar">📅 Calendar</button>
-      <button type="button" class="q-yt" data-q="youtube">▶ YouTube</button>
-      <button type="button" class="q-search" data-q="search">🔍 Search</button>
-      <button type="button" class="q-fb" data-q="facebook">Facebook</button>
-      <button type="button" class="q-ig" data-q="instagram">Instagram</button>
-      <button type="button" class="q-link" data-q="link">🔗 Link</button>
+<template id="chromeTpl">
+  <section class="chrome">
+    <div class="tabbar">
+      <div class="tab"><span class="dot"><i></i></span><input type="text" value="Chrome" title="Tab ka naam badlo"></div>
+      <div class="sp"></div>
+      <div class="winbtns">
+        <button type="button" class="sizeBtn" title="Bada/chhota">↔</button>
+        <button type="button" class="fsBtn" title="Poori screen">⛶</button>
+        <button type="button" class="x closeBtn" title="Ye Chrome band karo">×</button>
+      </div>
     </div>
-    <div class="bar">
-      <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-             placeholder="YouTube / Facebook link daalo…">
-      <button class="playBtn" type="button">▶ Play</button>
-      <button class="iconBtn outBtn" type="button" title="Bahar kholo (naya tab)">↗</button>
-      <button class="iconBtn sizeBtn" type="button" title="Pane bada/chhota">↔</button>
-      <button class="iconBtn fsBtn" type="button" title="Poori screen">⛶</button>
-      <button class="closeBtn" type="button" title="Ye browser band karo">×</button>
+    <div class="omnibox">
+      <button type="button" class="backBtn" title="Peeche">‹</button>
+      <button type="button" class="fwdBtn" title="Aage">›</button>
+      <button type="button" class="reloadBtn" title="Reload">⟳</button>
+      <div class="addr"><span class="lock">🔒</span>
+        <input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="Link daalo ya search karo">
+      </div>
+      <button type="button" class="outBtn" title="Naye tab me kholo">↗</button>
     </div>
     <div class="stage">
-      <div class="empty">
-        <div class="big">🎬</div>
-        <b>Link daalo aur Play dabao</b>
-        <span>YouTube, Facebook ya Instagram video ka link upar wale box me chipkao.</span>
-      </div>
+      <div class="empty"><div class="logo"><i></i></div><b>Naya Tab</b>
+        <span>Upar address bar me link chipkao<br>ya kuch bhi search karo</span></div>
     </div>
     <div class="note"></div>
   </section>
@@ -276,17 +123,9 @@
 (function () {
   "use strict";
   var grid = document.getElementById("grid");
-  var tpl = document.getElementById("paneTpl");
-  var count = 0;
+  var tpl = document.getElementById("chromeTpl");
+  var total = 0;
 
-  function layout() {
-    var n = grid.children.length;
-    grid.className = n <= 1 ? "n1" : n === 2 ? "n2" : n === 3 ? "n3" :
-      n === 4 ? "n4" : n === 5 ? "n5" : n === 6 ? "n6" : "many";
-    grid.id = "grid";
-  }
-
-  // ---- Link ko embed URL me badlo ----
   function youtubeId(u) {
     var m;
     if ((m = u.match(/[?&]v=([\w-]{6,})/))) return m[1];
@@ -299,515 +138,116 @@
     if (!s) return null;
     var hasScheme = /^https?:\/\//i.test(s);
     var looksDomain = /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(s);
-    if (!hasScheme && !looksDomain) {
-      // Sirf shabd likhe hain -> YouTube search page (iframe me aksar block hota hai, note dikhega)
-      return {
-        embed: "https://www.bing.com/search?q=" + encodeURIComponent(s),
-        open: "https://www.google.com/search?q=" + encodeURIComponent(s),
-        kind: "search"
-      };
-    }
+    if (!hasScheme && !looksDomain)
+      return { embed: "https://www.bing.com/search?q=" + encodeURIComponent(s),
+               open: "https://www.google.com/search?q=" + encodeURIComponent(s), kind: "search" };
     var url = hasScheme ? s : "https://" + s;
     var host = "";
-    try { host = new URL(url).hostname.replace(/^www\.|^m\./, ""); } catch (e) { host = ""; }
-
+    try { host = new URL(url).hostname.replace(/^www\.|^m\./, ""); } catch (e) {}
     if (host === "youtube.com" || host === "youtu.be" || host === "youtube-nocookie.com") {
       var id = youtubeId(url);
-      if (id) return {
-        embed: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&rel=0&enablejsapi=1&playsinline=1",
-        open: url, kind: "youtube"
-      };
+      if (id) return { embed: "https://www.youtube-nocookie.com/embed/" + id +
+        "?autoplay=1&mute=1&rel=0&playsinline=1", open: url, kind: "youtube" };
       var list = url.match(/[?&]list=([\w-]+)/);
-      if (list) return {
-        embed: "https://www.youtube-nocookie.com/embed/videoseries?list=" + list[1] + "&autoplay=1&mute=1&enablejsapi=1&playsinline=1",
-        open: url, kind: "youtube"
-      };
+      if (list) return { embed: "https://www.youtube-nocookie.com/embed/videoseries?list=" +
+        list[1] + "&autoplay=1&mute=1&playsinline=1", open: url, kind: "youtube" };
       return { embed: url, open: url, kind: "site" };
     }
-    if (host === "facebook.com" || host === "fb.watch" || host === "fb.com") {
-      return {
-        embed: "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) +
-               "&show_text=false&autoplay=true&mute=true&allowfullscreen=true",
-        open: url, kind: "facebook"
-      };
-    }
+    if (host === "facebook.com" || host === "fb.watch" || host === "fb.com")
+      return { embed: "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) +
+        "&show_text=false&autoplay=true&mute=true&allowfullscreen=true", open: url, kind: "facebook" };
     if (host === "instagram.com") {
       var clean = url.split("?")[0].replace(/\/?$/, "/");
       return { embed: clean + "embed/", open: url, kind: "instagram" };
     }
-    if (host === "calendar.google.com") return { embed: "", open: url, kind: "calendar" };
-    if (host === "google.com" || host === "google.co.in") {
+    if (host === "google.com" || host === "google.co.in" || host === "calendar.google.com") {
       var q = ""; try { q = new URL(url).searchParams.get("q") || ""; } catch (e) {}
-      if (q) return { embed: "https://www.bing.com/search?q=" + encodeURIComponent(q), open: url, kind: "search" };
-      return { embed: "https://www.bing.com", open: url, kind: "search" };
+      return { embed: q ? "https://www.bing.com/search?q=" + encodeURIComponent(q) : "https://www.bing.com",
+               open: url, kind: "search" };
     }
     return { embed: url, open: url, kind: "site" };
   }
 
-  function addPane(focus, target) {
-    count++;
+  function addChrome(focus) {
+    total++;
     var node = tpl.content.firstElementChild.cloneNode(true);
-    var input = node.querySelector("input");
+    node.querySelector(".tab input").value = "Chrome " + total;
+    var input = node.querySelector(".addr input");
     var stage = node.querySelector(".stage");
     var note = node.querySelector(".note");
-    var currentOpen = "";
+    var backBtn = node.querySelector(".backBtn");
+    var fwdBtn = node.querySelector(".fwdBtn");
+    var hist = [], hi = -1, currentOpen = "";
 
-    function play() {
-      var r = resolve(input.value);
-      if (!r) { input.focus(); return; }
+    function navBtns() {
+      backBtn.disabled = hi <= 0;
+      fwdBtn.disabled = hi >= hist.length - 1;
+    }
+    function show(r) {
       currentOpen = r.open;
-      if (r.kind === "calendar") { node.__showCalendar(); return; }
       stage.innerHTML = "";
       var f = document.createElement("iframe");
       f.src = r.embed;
       f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
       f.allowFullscreen = true;
       f.referrerPolicy = "strict-origin-when-cross-origin";
-      f.dataset.kind = r.kind;
       stage.appendChild(f);
-      var msg = "";
-      if (r.kind === "search")
-        msg = "Search pane me Bing chal raha hai (Google pane ke andar band hai). Google par kholna ho to ";
-      else if (r.kind === "facebook")
-        msg = "Facebook ka kuch video login maang sakta hai. Na chale to ";
-      else if (r.kind === "site")
-        msg = "Kuch websites andar khulne se rokti hain. Khali dikhe to ";
+      var msg = r.kind === "search" ? "Search is Chrome me Bing se chal raha hai (Google andar band hai). Google par kholna ho to " :
+        r.kind === "facebook" ? "Facebook ka kuch video login maang sakta hai. Na chale to " :
+        r.kind === "site" ? "Kuch websites andar khulne se rokti hain. Khali dikhe to " : "";
       if (msg) {
         note.innerHTML = "";
         note.appendChild(document.createTextNode(msg));
         var a = document.createElement("a");
         a.href = r.open; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = "bahar kholo ↗";
+        a.textContent = "naye tab me kholo ↗";
         note.appendChild(a);
         note.classList.add("show");
-      } else {
-        note.classList.remove("show"); note.textContent = "";
-      }
+      } else { note.classList.remove("show"); note.textContent = ""; }
     }
-
-    function showCalendar() {
-      currentOpen = "https://calendar.google.com/calendar/u/0/r";
-      var now = new Date(), y = now.getFullYear(), mo = now.getMonth();
-      var first = new Date(y, mo, 1), days = new Date(y, mo + 1, 0).getDate();
-      var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-      var html = '<div class="calWrap"><h3>📅 ' + months[mo] + ' ' + y + '</h3><div class="calGrid">';
-      ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(function(d){ html += '<div class="dow">' + d + '</div>'; });
-      for (var i = 0; i < first.getDay(); i++) html += '<div class="blank"></div>';
-      for (var d = 1; d <= days; d++)
-        html += '<div' + (d === now.getDate() ? ' class="today"' : '') + '>' + d + '</div>';
-      html += '</div><p>Aaj ki tareekh laal hai. Google Calendar apni site ko pane ke andar khulne se rokta hai, isliye apna asal calendar dekhne ke liye neeche wala button dabao — wo naye tab me khulega.</p>' +
-        '<a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r">Google Calendar kholo ↗</a></div>';
-      stage.innerHTML = html;
-      note.classList.remove("show"); note.textContent = "";
+    function go(raw, push) {
+      var r = resolve(raw);
+      if (!r) { input.focus(); return; }
+      if (push) { hist = hist.slice(0, hi + 1); hist.push(raw.trim()); hi = hist.length - 1; }
+      show(r); navBtns();
     }
-    node.__showCalendar = showCalendar;
-    node.__setLink = function (v, name) {
-      if (name) node.querySelector(".paneName").value = name;
-      input.value = v;
-      if (v === "calendar") { showCalendar(); return; }
-      if (v) play();
-    };
-    node.querySelectorAll("[data-q]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var q = b.dataset.q, nameEl = node.querySelector(".paneName");
-        if (q === "calendar") { nameEl.value = "Calendar"; input.value = "calendar.google.com"; showCalendar(); }
-        else if (q === "youtube") { nameEl.value = "YouTube"; input.value = ""; input.placeholder = "YouTube video ka link daalo…"; input.focus(); }
-        else if (q === "search") { nameEl.value = "Search"; input.value = ""; input.placeholder = "Kuch bhi search karo, Enter dabao…"; input.focus(); }
-        else if (q === "facebook") { nameEl.value = "Facebook"; input.value = ""; input.placeholder = "Facebook video ka link daalo…"; input.focus(); }
-        else if (q === "instagram") { nameEl.value = "Instagram"; input.value = ""; input.placeholder = "Instagram reel/post ka link daalo…"; input.focus(); }
-        else { nameEl.value = "Browser"; input.value = ""; input.placeholder = "Koi bhi website ka link daalo…"; input.focus(); }
-      });
+    backBtn.addEventListener("click", function () {
+      if (hi > 0) { hi--; input.value = hist[hi]; go(hist[hi], false); }
+    });
+    fwdBtn.addEventListener("click", function () {
+      if (hi < hist.length - 1) { hi++; input.value = hist[hi]; go(hist[hi], false); }
+    });
+    node.querySelector(".reloadBtn").addEventListener("click", function () {
+      if (hi >= 0) go(hist[hi], false); else input.focus();
+    });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") go(input.value, true); });
+    input.addEventListener("paste", function () { setTimeout(function () { go(input.value, true); }, 60); });
+    node.querySelector(".outBtn").addEventListener("click", function () {
+      var r = resolve(input.value);
+      var t = currentOpen || (r && r.open);
+      if (t) window.open(t, "_blank", "noopener"); else input.focus();
     });
     node.querySelector(".sizeBtn").addEventListener("click", function () {
       node.classList.toggle("wide"); node.classList.toggle("tall");
-    });
-    node.querySelector(".playBtn").addEventListener("click", play);
-    input.addEventListener("keydown", function (e) { if (e.key === "Enter") play(); });
-    input.addEventListener("paste", function () { setTimeout(play, 60); });
-    node.querySelector(".outBtn").addEventListener("click", function () {
-      var r = resolve(input.value);
-      var target = currentOpen || (r && r.open);
-      if (target) window.open(target, "_blank", "noopener");
-      else input.focus();
     });
     node.querySelector(".fsBtn").addEventListener("click", function () {
       if (document.fullscreenElement) document.exitFullscreen();
       else if (node.requestFullscreen) node.requestFullscreen();
     });
-    node.querySelector(".closeBtn").addEventListener("click", function () {
-      var ph = node.closest(".vphone");
-      if (ph) ph.remove(); else { node.remove(); layout(); }
-    });
-
-    (target || grid).appendChild(node);
-    if (!target) layout();
+    node.querySelector(".closeBtn").addEventListener("click", function () { node.remove(); });
+    navBtns();
+    grid.appendChild(node);
     if (focus) { input.focus(); node.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return node;
   }
 
-  document.getElementById("addBtn").addEventListener("click", function () { addPane(true); });
+  document.getElementById("addBtn").addEventListener("click", function () { addChrome(true); });
+  for (var i = 0; i < 8; i++) addChrome(false);
 
-  function setLayout(n) {
-    if (typeof cloudOff === "function") cloudOff();
-    phoneMode = false;
-    document.getElementById("phoneWrap").classList.remove("show");
-    grid.classList.remove("hide");
-    grid.innerHTML = "";
-    var presets = {
-      2: [["calendar","Calendar 1"],["","YouTube 1"]],
-      4: [["calendar","Calendar 1"],["","YouTube 1"],["","Search 1"],["","Browser 1"]],
-      5: [["calendar","Calendar 1"],["calendar","Calendar 2"],["","YouTube 1"],["","YouTube 2"],["","Search 1"]],
-      6: [["calendar","Calendar 1"],["calendar","Calendar 2"],["","YouTube 1"],["","YouTube 2"],["","Search 1"],["","Search 2"]]
-    };
-    (presets[n] || []).forEach(function (pr) {
-      var node = addPane(false);
-      node.__setLink(pr[0], pr[1]);
-      if (!pr[0]) {
-        var inp = node.querySelector(".bar input");
-        inp.placeholder = pr[1].indexOf("Search") === 0 ? "Kuch bhi search karo, Enter dabao…" :
-          pr[1].indexOf("YouTube") === 0 ? "YouTube video ka link daalo…" : "Website ka link daalo…";
-      }
-    });
-    layout();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  document.querySelectorAll("[data-layout]").forEach(function (b) {
-    b.addEventListener("click", function () { setLayout(parseInt(b.dataset.layout, 10)); });
-  });
-  // Shuruaat me 5 pane mix khula (Sami ki maang)
-  setLayout(5);
-
-
-
-  // ---- 4 Virtual Phone mode ----
-  var phoneBtn = document.getElementById("phoneBtn");
-  var phoneWrap = document.getElementById("phoneWrap");
-  var phoneGrid = document.getElementById("phoneGrid");
-  var phoneMode = false;
-  function phoneTime() {
-    var d = new Date(), h = d.getHours(), m = d.getMinutes();
-    var hh = h % 12; if (hh === 0) hh = 12;
-    return hh + ":" + (m < 10 ? "0" : "") + m;
-  }
-  function tickClocks() {
-    document.querySelectorAll(".phoneTime").forEach(function (el) { el.textContent = phoneTime(); });
-  }
-  setInterval(tickClocks, 20000);
-  function makePhones() {
-    if (phoneGrid.children.length) return;
-    for (var i = 0; i < 4; i++) {
-      var ph = document.createElement("div");
-      ph.className = "vphone";
-      ph.innerHTML = '<div class="statusbar"><span class="phoneTime">' + phoneTime() +
-        '</span><span class="icons">📶 🔋</span></div><div class="vscreen"></div>';
-      phoneGrid.appendChild(ph);
-      addPane(false, ph.querySelector(".vscreen"));
-    }
-    tickClocks();
-  }
-  phoneBtn.addEventListener("click", function () {
-    if (typeof cloudOff === "function") cloudOff();
-    phoneMode = !phoneMode;
-    if (phoneMode) {
-      makePhones();
-      phoneWrap.classList.add("show");
-      grid.classList.add("hide");
-      phoneBtn.textContent = "🖥 Normal Browser";
-    } else {
-      phoneWrap.classList.remove("show");
-      grid.classList.remove("hide");
-      phoneBtn.textContent = "📱 4 Virtual Phone";
-    }
-  });
-
-
-  // ---- Cloud Phone mode (free chhota version, har phone ka data alag) ----
-  var cloudBtn = document.getElementById("cloudBtn");
-  var cloudWrap = document.getElementById("cloudWrap");
-  var cloudGrid = document.getElementById("cloudGrid");
-  var cloudMode = false;
-  var wallpapers = [
-    "linear-gradient(160deg,#1e3a8a,#0ea5e9 55%,#22c55e)",
-    "linear-gradient(160deg,#581c87,#db2777 55%,#f97316)",
-    "linear-gradient(160deg,#064e3b,#059669 55%,#a3e635)",
-    "linear-gradient(160deg,#7f1d1d,#dc2626 55%,#f59e0b)"
-  ];
-  function cloudLoad(i) {
-    try {
-      var d = JSON.parse(localStorage.getItem("samiCloudPhone" + i) || "{}");
-      return { name: d.name || ("Phone " + i), notes: d.notes || "",
-               history: d.history || [], photo: d.photo || "" };
-    } catch (e) { return { name: "Phone " + i, notes: "", history: [], photo: "" }; }
-  }
-  function cloudSave(i, d) {
-    try { localStorage.setItem("samiCloudPhone" + i, JSON.stringify(d)); } catch (e) {}
-  }
-  var cloudApps = [
-    { id: "youtube",   name: "YouTube",   icon: "▶️", bg: "#dc2626" },
-    { id: "facebook",  name: "Facebook",  icon: "f",  bg: "#1877f2" },
-    { id: "instagram", name: "Instagram", icon: "📸", bg: "linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)" },
-    { id: "browser",   name: "Browser",   icon: "🌐", bg: "#2563eb" },
-    { id: "notes",     name: "Notes",     icon: "📝", bg: "#facc15" },
-    { id: "photos",    name: "Photos",    icon: "🖼️", bg: "#0891b2" },
-    { id: "settings",  name: "Settings",  icon: "⚙️", bg: "#4b5563" }
-  ];
-  function makeCloudPhones() {
-    if (cloudGrid.children.length) return;
-    for (var i = 1; i <= 4; i++) (function (i) {
-      var data = cloudLoad(i);
-      var ph = document.createElement("div");
-      ph.className = "vphone cphone";
-      var appsHtml = cloudApps.map(function (a) {
-        return '<button class="app" type="button" data-app="' + a.id + '">' +
-          '<span class="tile" style="background:' + a.bg + '">' + a.icon + '</span>' + a.name + '</button>';
-      }).join("");
-      ph.innerHTML =
-        '<div class="statusbar"><span class="phoneTime">' + phoneTime() + '</span><span class="icons">☁️ 📶 🔋</span></div>' +
-        '<div class="cscreen">' +
-          '<div class="chome" style="background:' + wallpapers[i - 1] + '">' +
-            '<div class="pname"></div><div class="ptime phoneTime">' + phoneTime() + '</div>' +
-            '<div class="pdate"></div><div class="apps">' + appsHtml + '</div>' +
-          '</div>' +
-          '<div class="capp"><div class="capphead"><button type="button" class="cback">‹</button><span class="capptitle"></span></div>' +
-          '<div class="cappbody"></div></div>' +
-        '</div>' +
-        '<div class="chomebtn"><button type="button" title="Home">⌂</button></div>';
-      cloudGrid.appendChild(ph);
-
-      var home = ph.querySelector(".chome"), appView = ph.querySelector(".capp");
-      var appBody = ph.querySelector(".cappbody"), appTitle = ph.querySelector(".capptitle");
-      function refreshHome() {
-        ph.querySelector(".pname").textContent = "☁️ " + data.name;
-        ph.querySelector(".pdate").textContent =
-          new Date().toLocaleDateString("hi-IN", { weekday: "long", day: "numeric", month: "long" });
-      }
-      refreshHome();
-      function goHome() {
-        appView.classList.remove("show"); home.style.display = "flex";
-        appBody.innerHTML = ""; refreshHome();
-      }
-      ph.querySelector(".cback").addEventListener("click", goHome);
-      ph.querySelector(".chomebtn button").addEventListener("click", goHome);
-
-      function openFrameApp(title, placeholder, openUrl) {
-        appTitle.textContent = title;
-        appBody.innerHTML =
-          '<div class="cbar"><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="' + placeholder + '">' +
-          '<button type="button" class="cgo">▶</button>' +
-          '<button type="button" class="grey cout">↗</button></div>' +
-          '<div class="chist"></div>';
-        var inp = appBody.querySelector("input"), hist = appBody.querySelector(".chist");
-        var frame = null;
-        function renderHist() {
-          hist.innerHTML = data.history.length ? "<b>History (sirf is phone ki):</b>" : "";
-          data.history.slice(0, 8).forEach(function (h) {
-            var d = document.createElement("div"); d.textContent = h;
-            d.addEventListener("click", function () { inp.value = h; go(); });
-            hist.appendChild(d);
-          });
-        }
-        function go() {
-          var r = resolve(inp.value);
-          if (!r) { inp.focus(); return; }
-          if (!frame) {
-            frame = document.createElement("iframe");
-            frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share";
-            frame.allowFullscreen = true;
-            frame.referrerPolicy = "strict-origin-when-cross-origin";
-            appBody.appendChild(frame);
-          }
-          frame.dataset.kind = r.kind;
-          frame.src = r.embed;
-          var v = inp.value.trim();
-          data.history = [v].concat(data.history.filter(function (h) { return h !== v; })).slice(0, 20);
-          cloudSave(i, data); renderHist();
-        }
-        appBody.querySelector(".cgo").addEventListener("click", go);
-        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-        inp.addEventListener("paste", function () { setTimeout(go, 60); });
-        appBody.querySelector(".cout").addEventListener("click", function () {
-          var r = resolve(inp.value);
-          window.open((r && r.open) || openUrl, "_blank", "noopener");
-        });
-        renderHist();
-        inp.focus();
-      }
-
-      function openApp(id) {
-        home.style.display = "none";
-        appView.classList.add("show");
-        appBody.innerHTML = "";
-        if (id === "youtube") openFrameApp("▶️ YouTube", "YouTube video ka link daalo…", "https://www.youtube.com");
-        else if (id === "facebook") openFrameApp("Facebook", "Facebook video ka link daalo…", "https://www.facebook.com");
-        else if (id === "instagram") openFrameApp("📸 Instagram", "Instagram reel/post ka link daalo…", "https://www.instagram.com");
-        else if (id === "browser") openFrameApp("🌐 Browser", "Website ka link daalo…", "https://www.google.com");
-        else if (id === "notes") {
-          appTitle.textContent = "📝 Notes";
-          appBody.innerHTML = '<textarea class="cnotes" placeholder="Yahan likho… ye sirf ' +
-            data.name + ' me save hoga"></textarea><div class="csaved">Auto-save on hai ✓</div>';
-          var ta = appBody.querySelector("textarea");
-          ta.value = data.notes;
-          ta.addEventListener("input", function () { data.notes = ta.value; cloudSave(i, data); });
-        }
-        else if (id === "photos") {
-          appTitle.textContent = "🖼️ Photos";
-          appBody.innerHTML =
-            '<div class="cbar"><input type="text" inputmode="url" placeholder="Photo ka link daalo…">' +
-            '<button type="button" class="cgo">Save</button></div><div class="cphoto"></div>';
-          var inp2 = appBody.querySelector("input"), box = appBody.querySelector(".cphoto");
-          function showPhoto() {
-            box.innerHTML = data.photo ? "" : "Abhi koi photo nahi hai.<br>Photo ka link daal kar Save dabao.";
-            if (data.photo) {
-              var img = document.createElement("img"); img.src = data.photo; img.alt = "photo";
-              img.onerror = function () { box.textContent = "Ye photo link khul nahi raha, doosra link try karo."; };
-              box.appendChild(img);
-            }
-          }
-          appBody.querySelector(".cgo").addEventListener("click", function () {
-            data.photo = inp2.value.trim(); cloudSave(i, data); showPhoto();
-          });
-          showPhoto();
-        }
-        else if (id === "settings") {
-          appTitle.textContent = "⚙️ Settings";
-          appBody.innerHTML =
-            '<div class="cset"><label>Phone ka naam<input type="text" class="cname"></label>' +
-            '<button type="button" class="csave">Naam Save Karo</button>' +
-            '<div>Is phone ka data: notes ' + data.notes.length + ' akshar, history ' +
-            data.history.length + ' link' + (data.photo ? ", 1 photo" : "") +
-            '.<br>Ye data sirf isi phone ka hai, baaki phone se alag.</div>' +
-            '<button type="button" class="danger cclear">Is Phone Ka Data Saaf Karo</button></div>';
-          var nameInp = appBody.querySelector(".cname");
-          nameInp.value = data.name;
-          appBody.querySelector(".csave").addEventListener("click", function () {
-            data.name = nameInp.value.trim() || ("Phone " + i);
-            cloudSave(i, data); refreshHome(); goHome();
-          });
-          appBody.querySelector(".cclear").addEventListener("click", function () {
-            if (!confirm(data.name + " ka saara data (notes, history, photo) saaf kar dein?")) return;
-            try { localStorage.removeItem("samiCloudPhone" + i); } catch (e) {}
-            data = cloudLoad(i); refreshHome(); goHome();
-          });
-        }
-      }
-      ph.querySelectorAll(".app").forEach(function (b) {
-        b.addEventListener("click", function () { openApp(b.dataset.app); });
-      });
-    })(i);
-    tickClocks();
-  }
-  function cloudOff() {
-    if (!cloudMode) return;
-    cloudMode = false;
-    cloudWrap.classList.remove("show");
-    cloudBtn.textContent = "☁️ Cloud Phone";
-  }
-  cloudBtn.addEventListener("click", function () {
-    if (cloudMode) { cloudOff(); grid.classList.remove("hide"); return; }
-    cloudMode = true;
-    phoneMode = false;
-    phoneWrap.classList.remove("show");
-    phoneBtn.textContent = "📱 4 Virtual Phone";
-    grid.classList.add("hide");
-    makeCloudPhones();
-    cloudWrap.classList.add("show");
-    cloudBtn.textContent = "🖥 Normal Browser";
-  });
-
-  // ---- Background Play ----
-  var bgOn = false, wakeLock = null, bgAudio = null;
-  var bgBtn = document.getElementById("bgBtn");
-
-  function ytCommand(func) {
-    document.querySelectorAll('iframe[data-kind="youtube"]').forEach(function (f) {
-      try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*"); } catch (e) {}
-    });
-  }
-  function makeSilentAudio() {
-    // 1 second ka bahut halki awaaz wala loop — browser ko media session active rakhta hai
-    var rate = 8000, n = rate, buf = new Int16Array(n);
-    for (var i = 0; i < n; i++) buf[i] = Math.round(Math.sin(2 * Math.PI * 60 * i / rate) * 30);
-    var wav = new ArrayBuffer(44 + n * 2), v = new DataView(wav);
-    function ws(off, str) { for (var j = 0; j < str.length; j++) v.setUint8(off + j, str.charCodeAt(j)); }
-    ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVEfmt ");
-    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
-    v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data");
-    v.setUint32(40, n * 2, true);
-    for (var k = 0; k < n; k++) v.setInt16(44 + k * 2, buf[k], true);
-    var a = document.createElement("audio");
-    a.src = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
-    a.loop = true; a.volume = 0.01; a.setAttribute("playsinline", "");
-    document.body.appendChild(a);
-    return a;
-  }
-  function setupMediaSession() {
-    if (!("mediaSession" in navigator)) return;
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: "Sami Multi Browser", artist: "Background Play",
-        artwork: [{ src: "icon.svg", sizes: "512x512", type: "image/svg+xml" }]
-      });
-      navigator.mediaSession.setActionHandler("play", function () {
-        if (bgAudio) bgAudio.play().catch(function(){});
-        ytCommand("playVideo");
-        navigator.mediaSession.playbackState = "playing";
-      });
-      navigator.mediaSession.setActionHandler("pause", function () {
-        ytCommand("pauseVideo");
-        navigator.mediaSession.playbackState = "paused";
-      });
-      navigator.mediaSession.setActionHandler("stop", function () {
-        ytCommand("pauseVideo");
-        navigator.mediaSession.playbackState = "none";
-      });
-    } catch (e) {}
-  }
-  function requestWakeLock() {
-    if (!("wakeLock" in navigator)) return;
-    navigator.wakeLock.request("screen").then(function (wl) {
-      wakeLock = wl;
-      wl.addEventListener("release", function () { wakeLock = null; });
-    }).catch(function () {});
-  }
-  function setBg(on) {
-    bgOn = on;
-    bgBtn.textContent = on ? "🎧 Background Play: ON" : "🎧 Background Play: OFF";
-    bgBtn.classList.toggle("on", on);
-    if (on) {
-      if (!bgAudio) bgAudio = makeSilentAudio();
-      bgAudio.play().catch(function () {});
-      setupMediaSession();
-      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
-      requestWakeLock();
-      ytCommand("playVideo");
-    } else {
-      if (bgAudio) bgAudio.pause();
-      if (wakeLock) { wakeLock.release().catch(function(){}); wakeLock = null; }
-      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
-    }
-  }
-  bgBtn.addEventListener("click", function () { setBg(!bgOn); });
-  document.addEventListener("visibilitychange", function () {
-    if (!bgOn) return;
-    if (document.hidden) {
-      // Background me jaate hi play command dobara bhejo taaki video ruke na
-      setTimeout(function () { ytCommand("playVideo"); }, 300);
-      setTimeout(function () { ytCommand("playVideo"); }, 1500);
-      if (bgAudio && bgAudio.paused) bgAudio.play().catch(function () {});
-    } else {
-      requestWakeLock();
-    }
-  });
-
-  // ---- PWA service worker ----
-  if ("serviceWorker" in navigator) {
+  if ("serviceWorker" in navigator)
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
-  }
-
-  // Test ke liye bahar rakha (page par asar nahi)
   window.__samiResolve = resolve;
 })();
 </script>

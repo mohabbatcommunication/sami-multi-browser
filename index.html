@@ -254,13 +254,31 @@
       stage.appendChild(f);
       setNote("Result par click karo — page isi Chrome me khulega, personal Chrome me nahi jayega.");
       var rss = "https://www.bing.com/search?format=rss&q=" + encodeURIComponent(q);
-      var ctrl = ("AbortController" in window) ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
-      fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(rss),
-            ctrl ? { signal: ctrl.signal } : {})
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      // Search result apne page par banate hain taaki click usi pane me khule.
+      // Ek raasta band ho to doosra try hota hai.
+      var routes = [
+        "https://api.allorigins.win/raw?url=" + encodeURIComponent(rss),
+        "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(rss),
+        "https://api.allorigins.win/get?url=" + encodeURIComponent(rss)
+      ];
+      function tryRoute(i) {
+        if (i >= routes.length) return Promise.reject(new Error("all routes failed"));
+        var ctrl = ("AbortController" in window) ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 18000);
+        return fetch(routes[i], ctrl ? { signal: ctrl.signal } : {})
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+          .then(function (t) {
+            clearTimeout(timer);
+            if (t.indexOf("<item>") < 0) {
+              try { var j = JSON.parse(t); if (j && j.contents) t = j.contents; } catch (e) {}
+            }
+            if (t.indexOf("<item>") < 0) throw new Error("no results");
+            return t;
+          })
+          .catch(function (e) { clearTimeout(timer); return tryRoute(i + 1); });
+      }
+      tryRoute(0)
         .then(function (xml) {
-          clearTimeout(timer);
           var doc = new DOMParser().parseFromString(xml, "text/xml");
           var items = doc.querySelectorAll("item");
           if (!items.length) throw new Error("empty");
@@ -279,7 +297,6 @@
           if (f.isConnected) f.srcdoc = pageDoc(html);
         })
         .catch(function () {
-          clearTimeout(timer);
           if (!f.isConnected) return;
           f.srcdoc = pageDoc("<h2>Search nahi ho paya</h2>" +
             "<p>Internet/search service se jawab nahi aaya. Dobara koshish karo, " +

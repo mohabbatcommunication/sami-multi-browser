@@ -26,15 +26,21 @@
   #addBtn { margin-left: auto; background: #8ab4f8; color: #202124; border: none;
     font-size: 16px; font-weight: 800; padding: 11px 18px; border-radius: 999px; cursor: pointer; }
   #addBtn:active { transform: scale(.97); }
-  #grid { flex: 1; display: grid; gap: 10px; padding: 10px; align-content: start;
-    grid-template-columns: 1fr; }
-  @media (min-width: 700px) { #grid { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 1100px) { #grid { grid-template-columns: repeat(4, 1fr); } }
+  #grid { flex: 1; display: flex; flex-wrap: wrap; gap: 10px; padding: 10px;
+    align-content: flex-start; align-items: flex-start; }
   .chrome { background: #35363a; border: 1px solid #3c4043; border-radius: 12px;
-    overflow: hidden; display: flex; flex-direction: column; min-height: 380px;
+    overflow: hidden; display: flex; flex-direction: column; height: 380px;
+    width: 100%; position: relative; flex: none;
     box-shadow: 0 6px 18px rgba(0,0,0,.45); }
-  .chrome.wide { grid-column: span 2; }
-  .chrome.tall .stage { min-height: 560px; }
+  @media (min-width: 700px) { .chrome { width: calc(50% - 5px); } }
+  @media (min-width: 1100px) { .chrome { width: calc(25% - 8px); } }
+  .chrome.max { width: 100% !important; height: calc(100dvh - 130px) !important; }
+  .grip { position: absolute; right: 0; bottom: 0; width: 52px; height: 52px; z-index: 6;
+    cursor: nwse-resize; touch-action: none; border-radius: 12px 0 12px 0;
+    background: linear-gradient(135deg, transparent 55%, rgba(138,180,248,.85) 56%, rgba(138,180,248,.85) 66%, transparent 67%, transparent 76%, rgba(138,180,248,.85) 77%, rgba(138,180,248,.85) 87%, transparent 88%); }
+  .grip:active { background-color: rgba(138,180,248,.25); }
+  body.resizing { user-select: none; -webkit-user-select: none; }
+  body.resizing iframe { pointer-events: none; }
   .chrome:fullscreen { border-radius: 0; }
   .tabbar { display: flex; align-items: flex-end; gap: 6px; padding: 7px 8px 0; background: #202124; }
   .tab { display: flex; align-items: center; gap: 7px; background: #35363a;
@@ -61,7 +67,7 @@
   .addr .lock { color: #9aa0a6; font-size: 13px; flex: none; }
   .addr input { flex: 1; min-width: 0; background: transparent; border: none; color: #e8eaed;
     font-size: 15px; padding: 11px 0; outline: none; }
-  .stage { flex: 1; position: relative; background: #fff; min-height: 270px; }
+  .stage { flex: 1; position: relative; background: #fff; min-height: 120px; }
   .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px;
     align-items: center; justify-content: center; text-align: center; padding: 20px;
@@ -83,7 +89,7 @@
 <header>
   <h1>🌐 Sami Multi Browser — 8 Chrome</h1>
   <button id="addBtn" type="button">＋ Naya Chrome</button>
-  <div class="sub">Har Chrome ke upar wale address bar me <b>link chipkao ya search shabd likho</b> aur Enter dabao — page usi Chrome me khulega. YouTube/Facebook/Instagram video link bhi chalega, awaaz mute me shuru hogi, speaker dabakar awaaz kholo. Tab ka naam bhi badal sakte ho.</div>
+  <div class="sub">Har Chrome ke upar wale address bar me <b>link chipkao ya search shabd likho</b> aur Enter dabao — page usi Chrome me khulega. YouTube/Facebook/Instagram video link bhi chalega, awaaz mute me shuru hogi, speaker dabakar awaaz kholo. Tab ka naam bhi badal sakte ho. <b>Neeche-dahine kone ko ungli se kheench kar</b> kisi bhi Chrome ko chhota-bada karo, ya ↔ button se bada karke kaam karo aur phir wahi button dabakar chhota kar lo.</div>
 </header>
 
 <main id="grid"></main>
@@ -116,6 +122,7 @@
         <span>Upar address bar me link chipkao<br>ya kuch bhi search karo</span></div>
     </div>
     <div class="note"></div>
+    <div class="grip" title="Kheench kar chhota-bada karo"></div>
   </section>
 </template>
 
@@ -227,8 +234,41 @@
       var t = currentOpen || (r && r.open);
       if (t) window.open(t, "_blank", "noopener"); else input.focus();
     });
-    node.querySelector(".sizeBtn").addEventListener("click", function () {
-      node.classList.toggle("wide"); node.classList.toggle("tall");
+    var sizeBtn = node.querySelector(".sizeBtn"), savedSize = null;
+    sizeBtn.addEventListener("click", function () {
+      if (node.classList.contains("max")) {
+        node.classList.remove("max");
+        if (savedSize) { node.style.width = savedSize.w; node.style.height = savedSize.h; }
+        sizeBtn.textContent = "↔"; sizeBtn.title = "Bada karo";
+      } else {
+        savedSize = { w: node.style.width, h: node.style.height };
+        node.classList.add("max");
+        sizeBtn.textContent = "⤡"; sizeBtn.title = "Chhota karo";
+        node.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    var grip = node.querySelector(".grip");
+    grip.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      node.classList.remove("max"); sizeBtn.textContent = "↔";
+      var r = node.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+      var gw = grid.clientWidth - 20;
+      document.body.classList.add("resizing");
+      grip.setPointerCapture(e.pointerId);
+      function move(ev) {
+        var w = Math.max(260, Math.min(gw, r.width + ev.clientX - sx));
+        var h = Math.max(260, Math.min(window.innerHeight * 1.6, r.height + ev.clientY - sy));
+        node.style.width = w + "px"; node.style.height = h + "px";
+      }
+      function up() {
+        document.body.classList.remove("resizing");
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        grip.removeEventListener("pointercancel", up);
+      }
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+      grip.addEventListener("pointercancel", up);
     });
     node.querySelector(".fsBtn").addEventListener("click", function () {
       if (document.fullscreenElement) document.exitFullscreen();
